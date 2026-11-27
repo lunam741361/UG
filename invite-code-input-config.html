@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>邀请码输入框配置优化 —— 交互原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:12px;color:#303133;background:#eef1f6}
+.page-title{padding:14px 20px;background:#fff;border-bottom:1px solid #e8eaec;display:flex;align-items:center;gap:12px}
+.page-title h1{font-size:16px}
+.page-title .meta{color:#909399}
+.wrap{display:flex;gap:18px;padding:16px 20px;align-items:flex-start;min-width:1420px}
+/* ===== 后台 ===== */
+.admin{flex:1;min-width:900px;background:#fff;border:1px solid #dcdfe6;border-radius:6px;overflow:visible}
+.topbar{border-radius:6px 6px 0 0;height:44px;background:#1f6dff;color:#fff;display:flex;align-items:center;padding:0 14px;gap:16px}
+.topbar .logo{font-weight:700;font-size:14px;white-space:nowrap}
+.topbar .menu{display:flex;gap:2px;flex:1}
+.topbar .menu span{white-space:nowrap;padding:0 10px;line-height:44px;opacity:.85}
+.topbar .menu span.on{background:rgba(255,255,255,.18);opacity:1}
+.topbar .right{display:flex;gap:12px;align-items:center;white-space:nowrap;flex-shrink:0}
+.topbar .tz{border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:2px 8px;font-size:11px}
+.crumb{padding:10px 16px;border-bottom:1px solid #ebeef5;color:#606266}
+.crumb b{color:#1f6dff;font-weight:400}
+.tabs{display:flex;gap:26px;padding:0 16px;border-bottom:1px solid #e4e7ed;margin-top:6px}
+.tabs span{line-height:38px;color:#303133}
+.tabs span.on{color:#1f6dff;border-bottom:2px solid #1f6dff}
+.tabs .help{margin-left:auto;color:#1f6dff}
+.admin-body{display:flex;padding:12px 16px 20px;gap:16px}
+.side{width:170px;flex-shrink:0}
+.side div{padding:10px 12px;border-radius:3px;color:#303133;margin-bottom:2px}
+.side div.on{background:#1f6dff;color:#fff}
+.card{flex:1;border:1px solid #e4e7ed;border-radius:4px;overflow:visible}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f5f7fa;border-bottom:1px solid #e4e7ed}
+.card-h b{font-size:13px}
+.btn{height:26px;padding:0 12px;border-radius:3px;border:1px solid #dcdfe6;background:#fff;color:#606266;cursor:pointer;font-size:12px}
+.btn.primary{background:#1f6dff;border-color:#1f6dff;color:#fff}
+.btn+.btn{margin-left:6px}
+.form{padding:10px 0 14px}
+.row{display:flex;align-items:center;min-height:42px;padding:0 14px}
+.row .lab{width:230px;text-align:right;padding-right:12px;color:#606266;flex-shrink:0}
+.row .ctl{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;white-space:nowrap}
+.row.focus{background:#f0f6ff;outline:1px dashed #8bb3ff;outline-offset:-1px;border-radius:3px}
+.sw{width:36px;height:18px;border-radius:9px;background:#dcdfe6;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:#1f6dff}.sw.on::after{left:20px}
+.sw.dis{cursor:not-allowed;opacity:.65}
+.cb{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#606266;user-select:none}
+.cb i{width:14px;height:14px;border:1px solid #dcdfe6;border-radius:2px;background:#fff;display:inline-block;position:relative}
+.cb.on i{background:#1f6dff;border-color:#1f6dff}
+.cb.on i::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cb.on{color:#1f6dff}
+.cb.dis{cursor:not-allowed;color:#c0c4cc}
+.cb.dis i{background:#f5f7fa;border-color:#e4e7ed}
+.cb.dis.on i{background:#a0c1ff;border-color:#a0c1ff}
+.tip{position:relative;display:inline-flex;width:14px;height:14px;border-radius:50%;background:#c0c4cc;color:#fff;font-size:10px;align-items:center;justify-content:center;cursor:help;font-style:normal}
+.tip:hover{background:#1f6dff}
+.tip .pop{display:none;position:absolute;top:22px;left:50%;transform:translateX(-50%);width:320px;white-space:normal;word-break:break-all;font-weight:400;box-shadow:0 4px 12px rgba(0,0,0,.2);background:#303133;color:#fff;padding:8px 10px;border-radius:4px;line-height:1.6;font-size:12px;z-index:20;text-align:left}
+.tip .pop::after{content:"";position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:#303133}
+.tip:hover .pop{display:block}
+.sel{width:260px;height:28px;border:1px solid #dcdfe6;border-radius:3px;padding:0 8px;line-height:26px;color:#606266;background:#f5f7fa}
+.muted-row .lab{color:#909399}
+/* ===== H5 ===== */
+.right{width:440px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.panel{background:#fff;border:1px solid #dcdfe6;border-radius:6px;padding:12px 14px}
+.panel h3{font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.panel h3::before{content:"";width:3px;height:13px;background:#1f6dff;display:inline-block}
+.radio{display:flex;flex-direction:column;gap:6px}
+.radio label{display:flex;align-items:center;gap:6px;cursor:pointer;color:#606266}
+.radio code{background:#f5f7fa;border:1px solid #e4e7ed;padding:0 4px;border-radius:2px;color:#303133}
+.note{color:#909399;margin-top:8px;line-height:1.6}
+.phone-wrap{display:flex;justify-content:center}
+.phone{width:340px;height:690px;border-radius:34px;background:#111;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);position:relative}
+.screen{width:100%;height:100%;border-radius:24px;background:#22242b;overflow:hidden;position:relative;color:#fff;font-size:12px}
+.urlbar{background:#16171c;color:#8a8f99;font-size:10px;padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h5-tabs{display:flex;margin:10px 14px 0;border-bottom:1px solid #3a3d47}
+.h5-tabs div{flex:1;text-align:center;padding:8px 0;color:#c9cbd1}
+.h5-tabs div.on{color:#f9c339;border-bottom:2px solid #f9c339}
+.reg-way{display:flex;gap:18px;padding:12px 16px 4px;font-size:11px}
+.reg-way span{color:#a9acb4}.reg-way span.on{color:#f9c339}
+.fld{margin:8px 14px 0;height:36px;border:1px solid #4a4d57;border-radius:6px;display:flex;align-items:center;padding:0 10px;gap:8px;background:#1b1d23}
+.fld .ic{width:14px;text-align:center;color:#8a8f99}
+.fld .star{color:#ff3333}
+.fld input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:12px}
+.fld input::placeholder{color:rgba(255,255,255,.45)}
+.fld input:disabled{cursor:not-allowed;color:#d9dbe0}
+.fld.err{border-color:#ff4d4f}
+.fld.locked{background:#2a2c33}
+.fld .paste{color:#f9c339;font-size:11px;cursor:pointer;flex-shrink:0}
+.fld .lock{color:#8a8f99;font-size:11px;flex-shrink:0}
+.hint{margin:5px 16px 0;font-size:10.5px;color:rgba(255,255,255,.5);display:flex;gap:4px;align-items:flex-start;line-height:1.5}
+.hint .dot{color:#f9c339}
+.errmsg{margin:5px 16px 0;font-size:10.5px;color:#ff4d4f}
+.small{margin:4px 16px 0;font-size:10px;color:#8a8f99}
+.agree{margin:12px 16px 0;font-size:10.5px;color:#c9cbd1;display:flex;gap:6px;align-items:center}
+.agree i{width:12px;height:12px;background:#3ac569;border-radius:2px;display:inline-block}
+.agree b{color:#f9c339;font-weight:400}
+.reg-btn{margin:14px 14px 0;height:38px;border-radius:8px;background:linear-gradient(#f9d66b,#e9b545);color:#5a3a00;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600}
+.cs{text-align:center;color:#f9c339;margin-top:10px;font-size:11px}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 16px;border-radius:6px;font-size:12px;max-width:80%;text-align:center;display:none;z-index:30;line-height:1.6}
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:25}
+.dlg{background:#2c2f38;border-radius:10px;width:250px;padding:18px 16px;text-align:center;line-height:1.7}
+.dlg h4{color:#f9c339;font-size:14px;margin-bottom:6px}
+.dlg .ok{margin-top:12px;height:32px;border-radius:6px;background:#f9c339;color:#5a3a00;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rules{line-height:1.8;color:#606266}
+.rules li{margin-left:16px}
+.rules b{color:#303133}
+.tag{display:inline-block;padding:0 6px;border-radius:2px;font-size:11px;line-height:18px;margin-right:4px}
+.tag.y{background:#ecf5ff;color:#1f6dff;border:1px solid #c6dcff}
+.tag.n{background:#f4f4f5;color:#909399;border:1px solid #e4e7ed}
+/* admin toast + confirm */
+.a-msg{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #e1f3d8;color:#67c23a;padding:8px 16px;border-radius:4px;display:none;z-index:50}
+.a-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60}
+.a-box{background:#fff;border-radius:4px;width:380px}
+.a-box .h{padding:14px 16px;font-size:14px;display:flex;justify-content:space-between}
+.a-box .b{padding:6px 16px 18px;color:#606266}
+.a-box .f{padding:0 16px 14px;text-align:right}
+</style>
+</head>
+<body>
+
+<div class="page-title">
+  <h1>邀请码输入框配置优化 —— 交互原型</h1>
+  <span class="meta">UG · 会员 › 注册和验证 › 登录/注册配置 › 注册页其他输入框配置 · V1.1 · 2026-11-27</span>
+  <span class="meta" style="margin-left:auto">左侧修改后台配置并「保存」→ 右侧 H5 注册页实时按新配置展示</span>
+</div>
+
+<div class="wrap">
+  <!-- ================= 后台 ================= -->
+  <div class="admin">
+    <div class="topbar">
+      <span class="logo">王朝娱乐</span>
+      <div class="menu"><span>仪表盘</span><span>运营</span><span>游戏</span><span class="on">会员</span><span>代理</span><span>优惠</span><span>财务</span><span>报表</span><span>风控</span><span>系统</span></div>
+      <div class="right"><span class="tz">时区：UTC+08:00</span><b>tavian</b></div>
+    </div>
+    <div class="crumb">会员 / <b>注册和验证</b></div>
+    <div class="tabs"><span class="on">登录/注册配置</span><span>安全中心配置</span><span>短信配置</span><span>会员基本信息设置</span><span>防刷风控</span><span class="help">ⓘ 操作教程</span></div>
+    <div class="admin-body">
+      <div class="side">
+        <div>公共配置</div><div>注册支持方式</div><div>登录支持方式</div>
+        <div class="on">注册页其他输入框配置</div><div>注册成功弹窗配置</div><div>用户协议配置</div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <b>∧ 注册页其他输入框配置</b>
+          <div id="cardBtns"></div>
+        </div>
+        <div class="form">
+          <div class="row"><div class="lab">是否展示昵称输入框</div><div class="ctl"><div class="sw on dis"></div></div></div>
+          <div class="row focus">
+            <div class="lab">是否展示邀请码输入框</div>
+            <div class="ctl" id="inviteCtl"></div>
+          </div>
+          <div class="row"><div class="lab">明文展示密码输入框(免二次确认)</div><div class="ctl"><div class="sw on dis"></div></div></div>
+          <div class="row"><div class="lab">是否展示真实姓名输入框</div><div class="ctl"><div class="sw on dis"></div><span class="cb dis"><i></i>必填</span></div></div>
+          <div class="row muted-row"><div class="lab">会员账号注册必须包含英文字母</div><div class="ctl"><div class="sw on dis"></div></div></div>
+          <div class="row muted-row"><div class="lab">同姓名注册限制</div><div class="ctl"><div class="sel">不限制</div></div></div>
+          <div class="row muted-row"><div class="lab">是否展示身份证号输入框</div><div class="ctl"><div class="sw dis"></div></div></div>
+          <div class="row muted-row"><div class="lab">是否展示 Telegram 输入框</div><div class="ctl"><div class="sw dis"></div></div></div>
+          <div class="row muted-row"><div class="lab">是否展示币种选择框</div><div class="ctl"><div class="sw on dis"></div></div></div>
+          <div class="row muted-row"><div class="lab">是否展示生日输入框</div><div class="ctl"><div class="sw dis"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= H5 ================= -->
+  <div class="right">
+    <div class="panel">
+      <h3>模拟场景：会员如何打开注册页</h3>
+      <div class="radio" id="scene">
+        <label><input type="radio" name="sc" value="none" checked> 直接打开注册页（无邀请码）</label>
+        <label><input type="radio" name="sc" value="valid"> 通过推广链接打开，链接带<b>有效</b>邀请码 <code>10086</code></label>
+        <label><input type="radio" name="sc" value="invalid"> 通过推广链接打开，链接带<b>无效</b>邀请码 <code>99999</code></label>
+        <label><input type="radio" name="sc" value="channel"> 通过<b>渠道链接</b>（渠道：抖音投放）打开，带邀请码 <code>10086</code></label>
+      </div>
+      <div class="note">原型内置有效邀请码（推广分享码或会员 ID）：<code>10086</code>（邀请人 agent_ken）、<code>88888</code>（邀请人 vip_lucy）、<code>x6sxb3</code>（邀请人 ag_tom）；其余均视为无效。有效与否不区分对方账号状态和币种。</div>
+    </div>
+
+    <div class="phone-wrap"><div class="phone"><div class="screen" id="screen">
+      <div class="urlbar" id="url"></div>
+      <div class="h5-tabs"><div class="on">注册</div><div>登录</div></div>
+      <div class="reg-way"><span class="on">● 密码注册</span><span>○ 验证码注册</span></div>
+      <div class="fld"><span class="ic">👤</span><span class="star">*</span><input value="tavian2026" placeholder="请输入账号"></div>
+      <div class="small">提示：账号 4-16 位英文/数字，必须包含英文字母</div>
+      <div class="fld"><span class="ic">🔒</span><span class="star">*</span><input type="password" value="Abc12345" placeholder="请输入密码"></div>
+      <div class="fld"><span class="ic">👤</span><input placeholder="请输入昵称（选填）"></div>
+      <div class="fld"><span class="ic">👤</span><input placeholder="请输入真实姓名（选填）"></div>
+      <div id="inviteBox"></div>
+      <div class="agree"><i></i>我已满18岁，已阅读且同意<b>《用户协议》</b></div>
+      <div class="reg-btn" id="regBtn">注册</div>
+      <div class="cs">联系客服</div>
+      <div class="toast" id="toast"></div>
+      <div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+    </div></div></div>
+
+    <div class="panel">
+      <h3>当前生效规则（随已保存的配置变化）</h3>
+      <div class="rules" id="rules"></div>
+    </div>
+  </div>
+</div>
+
+<div class="a-msg" id="aMsg">保存成功</div>
+<div class="a-mask" id="aMask"><div class="a-box">
+  <div class="h"><b>温馨提示</b><span style="cursor:pointer" onclick="closeConfirm()">✕</span></div>
+  <div class="b">⚠️ 您有正在编辑的内容，是否确认关闭窗口?</div>
+  <div class="f"><button class="btn" onclick="closeConfirm()">取消</button><button class="btn primary" onclick="doCancel()">确认</button></div>
+</div></div>
+
+<script>
+const VALID={'10086':'agent_ken','88888':'vip_lucy','x6sxb3':'ag_tom'};
+// saved = 已生效配置；draft = 编辑中配置
+let saved={show:true,required:false,fixed:true,mustValid:false};
+let draft={...saved};
+let editing=false;
+let scene='none';
+let inviteVal='';
+let unlocked=false; // 链接码无效后被解锁
+let err='';
+
+const TIPS={
+  required:'勾选后，注册页邀请码为必填项：输入框显示红色 *，未填写时不可提交注册，提示「请输入邀请码」。<br>不勾选则为选填，留空即无邀请人。',
+  fixed:'会员通过推广链接 / 渠道链接打开注册页时，链接中的邀请码会自动带入输入框。<br>勾选：带入的邀请码不可修改、不可清空；<br>不勾选：带入的邀请码可修改或清空，以最终提交的邀请码为准。<br>直接打开注册页（链接未带码）不受此项影响。',
+  mustValid:'勾选后，填写的邀请码必须是系统中存在且可用的邀请码，无效时不可注册，提示「邀请码无效，请检查后重新输入」。<br>不勾选：填写无效邀请码仍可注册成功，视为无邀请人。<br>未填写邀请码时不校验（是否必须填写由「必填」控制）。'
+};
+
+function tip(k){return `<i class="tip">?<span class="pop">${TIPS[k]}</span></i>`}
+
+function renderAdmin(){
+  const c=editing?draft:saved;
+  document.getElementById('cardBtns').innerHTML=editing
+    ?`<button class="btn" onclick="cancelEdit()">取消</button><button class="btn primary" onclick="saveEdit()">保存</button>`
+    :`<button class="btn primary" onclick="startEdit()">修改</button>`;
+  const swCls='sw'+(c.show?' on':'')+(editing?'':' dis');
+  const subDis=!editing||!c.show;
+  const cb=(k,label)=>`<span class="cb${c[k]?' on':''}${subDis?' dis':''}" onclick="toggleCb('${k}')"><i></i>${label}</span>${tip(k)}`;
+  document.getElementById('inviteCtl').innerHTML=
+    `<div class="${swCls}" onclick="toggleShow()"></div>`+
+    (c.show?`${cb('required','必填')}${cb('fixed','自带邀请码不可修改')}${cb('mustValid','必须填写有效的邀请码')}`:'');
+}
+function startEdit(){editing=true;draft={...saved};renderAdmin()}
+function toggleShow(){if(!editing)return;draft.show=!draft.show;renderAdmin()}
+function toggleCb(k){if(!editing||!draft.show)return;draft[k]=!draft[k];renderAdmin()}
+function changed(){return JSON.stringify(draft)!==JSON.stringify(saved)}
+function cancelEdit(){if(changed()){document.getElementById('aMask').style.display='flex'}else{editing=false;renderAdmin()}}
+function closeConfirm(){document.getElementById('aMask').style.display='none'}
+function doCancel(){closeConfirm();editing=false;draft={...saved};renderAdmin()}
+function saveEdit(){
+  saved={...draft};editing=false;renderAdmin();
+  const m=document.getElementById('aMsg');m.style.display='block';setTimeout(()=>m.style.display='none',1500);
+  resetH5();
+}
+
+function linkCode(){return (scene==='valid'||scene==='channel')?'10086':scene==='invalid'?'99999':''}
+function resetH5(){inviteVal=linkCode();unlocked=false;err='';renderH5();renderRules()}
+
+function renderH5(){
+  const lc=linkCode();
+  const base='https://member-xgcash-next.26khyhhug.com/login?tab=register';
+  document.getElementById('url').textContent=scene==='channel'?base+'&c=douyin01&id='+lc:(lc?base+'&id='+lc:base);
+  const box=document.getElementById('inviteBox');
+  if(!saved.show){box.innerHTML='';return}
+  const locked=!!lc&&saved.fixed&&!unlocked;
+  const ph=saved.required?'请输入邀请码':'请输入您的邀请码（选填）';
+  let hint='';
+  if(lc&&!unlocked){
+    hint=locked?'已通过推广链接带入邀请码':'已通过推广链接带入邀请码，可修改';
+  }else if(!saved.required){
+    hint='邀请码可不填，留空即默认无邀请人';
+  }
+  box.innerHTML=`
+    <div class="fld${err?' err':''}${locked?' locked':''}">
+      <span class="ic">🎟</span>${saved.required?'<span class="star">*</span>':''}
+      <input id="inv" value="${inviteVal}" placeholder="${ph}" ${locked?'disabled':''}>
+      ${locked?'<span class="lock">🔒</span>':'<span class="paste" onclick="pasteCode()">粘贴</span>'}
+    </div>
+    ${err?`<div class="errmsg">✕ ${err}</div>`:''}
+    ${hint&&!err?`<div class="hint"><span class="dot">●</span>${hint}</div>`:''}`;
+  const inp=document.getElementById('inv');
+  if(inp)inp.oninput=e=>{inviteVal=e.target.value;if(err){err='';renderH5()}};
+}
+function pasteCode(){inviteVal='88888';err='';renderH5();showToast('已粘贴剪贴板内容（模拟：88888）')}
+function showToast(t){const el=document.getElementById('toast');el.innerHTML=t;el.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>el.style.display='none',1800)}
+function showDlg(html){const m=document.getElementById('mask');document.getElementById('dlg').innerHTML=html+'<div class="ok" onclick="closeDlg()">确定</div>';m.style.display='flex'}
+function closeDlg(){document.getElementById('mask').style.display='none';resetH5()}
+
+document.getElementById('regBtn').onclick=()=>{
+  const lc=linkCode();
+  let code='';
+  if(saved.show){code=inviteVal.trim()}
+  else if(lc){code=lc} // 输入框不展示时，链接带码仍随注册提交
+  // 1 必填
+  if(saved.show&&saved.required&&!code){err='请输入邀请码';renderH5();return}
+  // 2 有效性
+  const ok=!!VALID[code];
+  if(code&&!ok&&saved.show&&saved.mustValid){
+    const fromLockedLink=lc&&saved.fixed&&!unlocked&&code===lc;
+    if(fromLockedLink){unlocked=true;inviteVal='';err='推广链接中的邀请码无效，请重新输入'}
+    else{err='邀请码无效，请检查后重新输入'}
+    renderH5();return;
+  }
+  const who=ok?`邀请人：<b>${VALID[code]}</b>（邀请码 ${code}）`:(code?`邀请码 ${code} 无效，<b>无邀请人</b>`:'<b>无邀请人</b>');
+  const src=scene==='channel'?'抖音投放（渠道名称）':(ok?'推广注册':'官网');
+  const ch=scene==='channel'?'<br>渠道统计：计入「抖音投放」':'';
+  showDlg(`<h4>注册成功</h4><div style="color:#c9cbd1;font-size:12px;text-align:left">${who}<br>后台注册来源：<b>${src}</b>${ch}</div>`);
+};
+
+function renderRules(){
+  const y=b=>b?'<span class="tag y">开</span>':'<span class="tag n">关</span>';
+  if(!saved.show){
+    document.getElementById('rules').innerHTML=`<ul>
+      <li>邀请码输入框 ${y(false)}：注册页<b>不展示</b>邀请码输入框，三个子选项不生效。</li>
+      <li>通过推广链接注册时，链接中的邀请码仍随注册提交，按现有逻辑绑定邀请人。</li>
+      <li><b>注册来源：</b>渠道链接 → 渠道名称；成功绑定邀请人 → 推广注册；未绑定邀请人 → 官网</li></ul>`;return;
+  }
+  document.getElementById('rules').innerHTML=`
+    <div style="margin-bottom:6px">展示 ${y(true)} 必填 ${y(saved.required)} 不可修改 ${y(saved.fixed)} 必须有效 ${y(saved.mustValid)}</div>
+    <ul>
+      <li><b>必填：</b>${saved.required?'未填写不可注册，提示「请输入邀请码」':'可留空，留空即无邀请人'}</li>
+      <li><b>链接带码：</b>${saved.fixed?'自动带入并锁定，不可修改/清空':'自动带入，可修改/清空，以提交时的邀请码为准'}</li>
+      <li><b>有效性：</b>${saved.mustValid?'填写了无效邀请码不可注册，提示「邀请码无效，请检查后重新输入」':'填写无效邀请码仍可注册，视为无邀请人'}</li>
+      ${saved.fixed&&saved.mustValid?'<li><b>特殊：</b>链接带入的邀请码无效时，提交后输入框自动解锁并清空，提示「推广链接中的邀请码无效，请重新输入」</li>':''}
+      <li><b>注册来源：</b>渠道链接 → 渠道名称；成功绑定邀请人 → 推广注册；未绑定邀请人（未填 / 无效码）→ 官网</li>
+    </ul>`;
+}
+
+document.querySelectorAll('#scene input').forEach(r=>r.onchange=e=>{scene=e.target.value;resetH5()});
+renderAdmin();resetH5();
+</script>
+</body>
+</html>
