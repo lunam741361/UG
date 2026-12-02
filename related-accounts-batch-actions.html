@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号同关联 · 批量操作原型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#243247;font:14px/1.55 "Microsoft YaHei",sans-serif}
+header{background:#17283f;color:white;padding:15px 5vw;font-weight:600}main{max-width:1080px;margin:32px auto;padding:0 18px}nav,small{color:#617087}h1{font-size:25px;margin:10px 0 22px}section{background:white;border:1px solid #dce4ee;border-radius:8px;padding:20px;overflow:auto}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar strong{margin-right:auto}button,input,select,textarea{font:inherit}button,select,textarea{border:1px solid #c9d4e1;border-radius:5px;background:white;color:inherit;padding:7px 12px}button{cursor:pointer}button:hover:enabled{border-color:#176ac0;color:#176ac0}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover:enabled{background:#176ac0;border-color:#176ac0;color:white}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid #e6ebf2}th{background:#f4f7fb}input[type=checkbox]{accent-color:#176ac0;width:16px;height:16px;vertical-align:middle}dialog{width:min(540px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:8px;padding:0;color:inherit;box-shadow:0 16px 48px #13223938}dialog::backdrop{background:#14213480}.heading{position:relative;border-bottom:1px solid #e6ebf2;text-align:center;padding:17px 42px}.heading h2{margin:0;font-size:18px}.close{position:absolute;right:12px;top:9px;border:0;font-size:20px}form{padding:20px 24px}.field{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;margin:14px 0}.field>label{text-align:right;padding-top:7px}textarea,select{width:100%}textarea{display:block;resize:vertical}#accounts{background:#f6f9fc;min-height:72px;overflow-wrap:anywhere}.copyline,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.copyline{margin-top:7px}footer{justify-content:center;margin-top:20px}.count{display:block;text-align:right}.required{color:#ad2929}#result{min-height:22px;color:#176033}
+</style>
+<style>
+header{background:#0f5db5}main{max-width:1050px}table th,table td{border:1px solid #e9edf2;text-align:center}tbody tr:nth-child(even){background:#f8f9fb}.toolbar{margin:14px 0 0}.toolbar strong{margin-right:0}#batchMenu{max-width:100%;width:auto}.verification{max-height:190px;overflow:auto}.verification table{font-size:13px}.heading{border-bottom:1px solid #e6ebf2}.primary,.primary:hover:enabled{background:#409eff;border-color:#409eff}footer{justify-content:flex-end}
+</style>
+<style>
+body{background:#f0f2f5;color:#606266;font:14px/1.45 Arial,"Microsoft YaHei",sans-serif}
+.backend{position:fixed;inset:0;overflow:hidden}.backend header{height:48px;padding:0 24px;display:flex;align-items:center;gap:24px;color:#fff}.backend header strong{min-width:190px}.backend header span{white-space:nowrap}.backend header .current{background:#ffffff30;padding:14px 12px}.backend-strip,.backend-content{padding:12px 22px;background:#fff;border-bottom:1px solid #ebeef5}.backend-content{margin:20px;background:#fff}.veil{position:fixed;inset:0;background:#0008}
+main{position:relative;display:flex;flex-direction:column;width:90%;height:90vh;max-width:none;margin:4vh auto 0;padding:0 16px;background:white;border-radius:4px;box-shadow:0 4px 16px #0002}
+.identity{display:flex;align-items:center;gap:12px;min-height:50px;color:#606266}.identity strong{color:#303133}.tabs{display:flex;gap:clamp(12px,3.45vw,40px);white-space:nowrap;overflow:auto;height:42px;border-bottom:1px solid #ebeef5;color:#303133}.tabs span{display:flex;align-items:center}.tabs .active{color:#409eff;border-bottom:2px solid #409eff}
+.detail-body{flex:1;overflow:auto}.notice{background:#f4f4f5;color:#909399;padding:10px 16px;margin:10px 0 16px;border-radius:4px}.filters{display:grid;gap:8px;margin-bottom:28px}.filter-row,.page-tools,.pager{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.filter-row select,.filter-row input{width:150px}.filter-row .date{width:360px}.filter-row .time-label{min-width:150px}.filter-row input{height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 12px;color:#606266}
+button,select,textarea{border-color:#dcdfe6;border-radius:4px;padding:6px 12px}.page-table{border:1px solid #ebeef5;border-radius:4px;overflow:hidden}.scroll-table{max-height:260px;overflow:auto}.scroll-table thead{position:sticky;top:0;z-index:1}.scroll-table th{height:68px}.scroll-table td{height:56px}.scroll-table th,.scroll-table td,.verification th,.verification td{border-color:#ebeef5}.scroll-table th,.verification th{background:white;color:#909399}.scroll-table td:nth-child(7),.scroll-table td:nth-child(8){color:#409eff}.scroll-table td small{color:#909399}.page-tools,.pager{padding:8px 12px}.pager{justify-content:flex-end}.pager select{width:auto}.toolbar{margin-top:12px}.toolbar .total{margin-left:auto}.detail-footer{margin:0;padding:15px 0;border-top:1px solid #ebeef5}.detail-footer button{min-width:60px}
+dialog{width:min(600px,calc(100% - 28px));border-radius:4px;color:#606266}dialog::backdrop{background:#0008}.heading{text-align:left;border:0;padding:16px 20px 8px}.heading h2{font-size:18px;font-weight:400;color:#303133}form{padding:8px 20px 16px}#review{margin:8px 0 12px}.field{grid-template-columns:84px minmax(0,1fr)}#accounts{background:#fff;min-height:66px}.verification{border:1px solid #ebeef5}.count{color:#909399}.close{color:#909399}.compact{font-size:13px}.linklike{color:#409eff}
+</style>
+<div class="backend" inert>
+  <header><strong>会员管理后台</strong><span>仪表盘</span><span>运营</span><span>游戏</span><span class="current">会员</span><span>代理</span><span>优惠</span><span>财务</span><span>报表</span><span>风控</span><span>系统</span><span>时区 UTC+08:00</span></header>
+  <div class="backend-strip">仪表盘　　所有会员</div>
+  <div class="backend-strip">会员 / 所有会员</div>
+  <div class="backend-content"><table><thead><tr><th>会员ID</th><th>会员账号（层级）</th><th>账号状态</th><th>账号类型</th><th>姓名</th><th>操作</th></tr></thead><tbody id="backgroundRows"></tbody></table></div>
+</div>
+<div class="veil" aria-hidden="true"></div>
+<main>
+<div class="identity">币种 <strong>CNY</strong>　│　会员账号 <strong>demo1202</strong>　│　会员ID <strong>90001000</strong><button id="detailClose" class="close" type="button" aria-label="关闭会员详情">×</button></div>
+<nav class="tabs" aria-label="会员详情页签"><span>联系方式(需安全码解密)</span><span>个人资料</span><span>提现账号</span><span>账户交易</span><span>投注统计</span><span>会员消息</span><span>会员日志</span><span>登录设备</span><span class="active" aria-current="page">账号同关联</span></nav>
+<div class="detail-body" aria-label="账号同关联">
+<div class="notice">ⓘ　已按新接口提交关联类型、币种、操作时间，可支持精准搜索和处罚方式筛选。</div>
+<form class="filters" id="filters" style="padding:0">
+<div class="filter-row"><select aria-label="币种"><option>全部币种</option><option>CNY</option></select><span class="time-label">操作时间</span><button type="button">日</button><button class="primary" type="button">周</button><button type="button">月</button><input class="date" aria-label="操作时间范围" value="2026-11-30 00:00:00　至　2026-12-06 23:59:59" readonly></div>
+<div class="filter-row"><select id="searchType" aria-label="搜索字段"><option>会员账号</option><option>会员ID</option></select><input id="query" aria-label="搜索关键词" placeholder="请输入会员账号"><select aria-label="关联类型"><option>全部类型</option><option>同IP</option></select><select id="penalty" aria-label="处罚方式"><option value="">全部处罚方式</option></select><button class="primary" type="submit">搜索</button><button type="reset">重置</button></div>
+</form>
+<div class="page-table">
+<div class="scroll-table"><table><thead><tr><th><input id="all" type="checkbox" aria-label="全选当前页"></th><th>关联时间</th><th>关联类型</th><th>具体关联信息</th><th>处分方式</th><th>币种</th><th>会员ID</th><th>会员账号<br>（会员层级）</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="page-tools"><label><input id="allPage" type="checkbox"> 全选当前页</label><label><input type="checkbox" disabled> 全选所有结果</label><span id="pageSelection"></span><button type="button" disabled>导出报表</button></div>
+<div class="pager"><button type="button" disabled>‹</button><button class="primary" type="button" aria-current="page">1</button><button type="button" disabled>›</button><span>前往　1　页</span><span id="pageTotal"></span><select aria-label="每页条数"><option>100条/页</option></select></div>
+</div>
+<div class="toolbar"><select id="batchMenu" aria-label="批量操作"><option value="">批量操作</option></select><span id="selection"></span><span id="total" class="total"></span></div>
+<p id="result" role="status"></p>
+</div>
+<footer class="detail-footer"><button type="button" id="detailToggle">关闭</button></footer>
+</main>
+<dialog id="batch" aria-labelledby="title">
+<div class="heading"><h2 id="title"></h2><button id="close" class="close" type="button" aria-label="关闭">×</button></div>
+<form id="operation">
+<p id="review"></p>
+<div class="field"><label for="accounts">会员账号</label><div><textarea id="accounts" rows="3" readonly spellcheck="false"></textarea><div class="copyline"><button id="copy" type="button">复制全部</button><small id="copyStatus" role="status"></small></div></div></div>
+<div class="verification"><table aria-label="所选账号核对"><thead><tr><th>会员ID</th><th>会员账号</th><th>币种</th></tr></thead><tbody id="reviewRows"></tbody></table></div>
+<div class="field" id="levelField"><label for="memberLevel"><span class="required">*</span> 会员层级</label><select id="memberLevel"><option value="">请选择会员层级</option><option>默认层级</option><option>观察层级</option></select></div>
+<div class="field" id="tagField"><label for="memberTag"><span class="required">*</span> 会员标签</label><select id="memberTag"><option value="">请选择会员标签</option><option>待核查</option><option>已核查</option></select></div>
+<div class="field"><label for="note" id="noteLabel">操作备注</label><div><textarea id="note" rows="3" maxlength="200"></textarea><small id="noteCount" class="count">0/200</small></div></div>
+<footer><button id="cancel" type="button">取消</button><button class="primary" type="submit">确认执行</button></footer>
+</form>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const members = ['demo503hn','demo1190','demo85474301','demo6695','demo2230','demo1505','demo7323','demo4482','demo58az','demo2656']
+  .map((account, index) => ({account, id:90001001 + index, selected:false}));
+const rows = byId('rows');
+const all = byId('all');
+const allPage = byId('allPage');
+const batchMenu = byId('batchMenu');
+const batch = byId('batch');
+const accounts = byId('accounts');
+const memberTag = byId('memberTag');
+const memberLevel = byId('memberLevel');
+const note = byId('note');
+let selectedMembers = [];
+let action = '';
+const actions = ['批量加入黑名单','批量冻结','批量恢复正常','批量禁止领取优惠','批量禁止进入游戏','批量修改会员层级','批量修改会员标签','批量修改会员备注'];
+for (const name of actions) batchMenu.add(new Option(name, name));
+for (const name of actions.slice(0, 5)) byId('penalty').add(new Option(name.slice(2), name.slice(2)));
+let visibleMembers = members;
+
+function refreshSelection() {
+  const count = visibleMembers.filter(member => member.selected).length;
+  byId('selection').textContent = '已选择 ' + count + ' 条数据';
+  byId('pageSelection').textContent = byId('selection').textContent;
+  byId('total').textContent = byId('pageTotal').textContent = '共 ' + visibleMembers.length + ' 条';
+  all.disabled = allPage.disabled = visibleMembers.length === 0;
+  all.checked = allPage.checked = count > 0 && count === visibleMembers.length;
+  all.indeterminate = allPage.indeterminate = count > 0 && count < visibleMembers.length;
+  batchMenu.disabled = count === 0;
+}
+
+for (const member of members) {
+  const row = rows.insertRow();
+  member.row = row;
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = member.selected;
+  checkbox.setAttribute('aria-label', '选择 ' + member.account);
+  checkbox.onchange = () => {
+    member.selected = checkbox.checked;
+    refreshSelection();
+  };
+  row.insertCell().append(checkbox);
+  row.insertCell().textContent = '2026-12-02 15:' + String(51 + members.indexOf(member) % 9) + ':57';
+  row.insertCell().textContent = '同IP';
+  row.insertCell().textContent = '192.0.2.18';
+  member.statusCell = row.insertCell();
+  member.statusCell.textContent = '—';
+  row.insertCell().textContent = 'CNY';
+  row.insertCell().textContent = member.id;
+  member.accountCell = row.insertCell();
+  member.accountCell.textContent = member.account + '（默认层级）';
+  const operation = row.insertCell();
+  operation.textContent = '修改';
+  operation.className = 'linklike compact';
+  const backgroundRow = byId('backgroundRows').insertRow();
+  for (const value of [member.id, member.account, '正常', '正式账号', '—']) backgroundRow.insertCell().textContent = value;
+  const details = document.createElement('button');
+  details.textContent = '详情';
+  details.className = 'linklike';
+  details.onclick = () => setDetailOpen(true);
+  backgroundRow.insertCell().append(details);
+  member.checkbox = checkbox;
+}
+
+all.onchange = allPage.onchange = event => {
+  for (const member of visibleMembers) member.selected = member.checkbox.checked = event.target.checked;
+  refreshSelection();
+};
+
+function applyFilters(query, searchById, penalty) {
+  visibleMembers = members.filter(member => {
+    const value = searchById ? String(member.id) : member.account;
+    const matches = (!query || value === query) && (!penalty || member.statusCell.textContent === penalty);
+    member.row.hidden = !matches;
+    member.selected = member.checkbox.checked = false;
+    return matches;
+  });
+  refreshSelection();
+}
+byId('searchType').onchange = event => byId('query').placeholder = '请输入' + event.target.value;
+byId('filters').onsubmit = event => {
+  event.preventDefault();
+  applyFilters(byId('query').value.trim(), byId('searchType').value === '会员ID', byId('penalty').value);
+};
+byId('filters').onreset = () => {
+  byId('query').placeholder = '请输入会员账号';
+  applyFilters('', false, '');
+};
+function setDetailOpen(open) {
+  document.querySelector('main').style.display = open ? '' : 'none';
+  document.querySelector('.veil').hidden = !open;
+  document.querySelector('.backend').inert = open;
+}
+byId('detailToggle').onclick = byId('detailClose').onclick = () => setDetailOpen(false);
+
+function openBatch(name) {
+  action = name;
+  selectedMembers = visibleMembers.filter(member => member.selected);
+  byId('title').textContent = action;
+  byId('review').textContent = '请核对以下 ' + selectedMembers.length + ' 个所选账号，确认后执行' + action + '。';
+  accounts.value = selectedMembers.map(member => member.account).join(',');
+  const reviewRows = byId('reviewRows');
+  reviewRows.replaceChildren();
+  for (const member of selectedMembers) {
+    const row = reviewRows.insertRow();
+    for (const value of [member.id, member.account, 'CNY']) row.insertCell().textContent = value;
+  }
+  const changeTag = action === '批量修改会员标签';
+  const changeLevel = action === '批量修改会员层级';
+  const changeNote = action === '批量修改会员备注';
+  byId('tagField').style.display = changeTag ? '' : 'none';
+  memberTag.required = changeTag;
+  memberTag.value = '';
+  byId('levelField').style.display = changeLevel ? '' : 'none';
+  memberLevel.required = changeLevel;
+  memberLevel.value = '';
+  byId('noteLabel').textContent = changeNote ? '会员备注（必填）' : '操作备注';
+  note.required = changeNote;
+  note.placeholder = changeNote ? '请输入会员备注' : '请输入操作备注';
+  note.value = '';
+  byId('noteCount').textContent = '0/200';
+  byId('copyStatus').textContent = '';
+  batch.showModal();
+  accounts.focus();
+}
+
+batchMenu.onchange = () => {
+  if (batchMenu.value) openBatch(batchMenu.value);
+  batchMenu.value = '';
+};
+byId('close').onclick = byId('cancel').onclick = () => batch.close();
+note.oninput = () => byId('noteCount').textContent = note.value.length + '/200';
+byId('copy').onclick = async () => {
+  accounts.focus();
+  accounts.select();
+  const status = byId('copyStatus');
+  try {
+    await navigator.clipboard.writeText(accounts.value);
+    status.textContent = '已复制';
+  } catch {
+    try {
+      if (document.execCommand('copy')) {
+        status.textContent = '已复制';
+        return;
+      }
+    } catch {}
+    status.textContent = '已选中全部账号，请按 Ctrl+C 或 ⌘C 复制';
+  }
+};
+
+byId('operation').onsubmit = event => {
+  event.preventDefault();
+  for (const member of selectedMembers) {
+    if (memberTag.required) member.tag = memberTag.value;
+    else if (memberLevel.required) member.accountCell.textContent = member.account + '（' + memberLevel.value + '）';
+    else if (note.required) member.note = note.value;
+    else member.statusCell.textContent = action === '批量恢复正常' ? '—' : action.slice(2);
+  }
+  byId('result').textContent = '已模拟执行' + action + '，共 ' + selectedMembers.length + ' 个账号。';
+  batch.close();
+};
+refreshSelection();
+</script>
+</html>
