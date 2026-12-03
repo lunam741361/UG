@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>会员日志-个人资料修改记录（原型）</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#303133;font:12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+a{color:#1f6dff;text-decoration:none;cursor:pointer}
+.topbar{height:48px;background:#1f6dff;color:#fff;display:flex;align-items:center;padding:0 16px;gap:18px}
+.topbar .logo{font-size:15px;font-weight:600}
+.topbar .sp{flex:1}
+.menu{height:48px;background:#fff;display:flex;align-items:center;padding:0 16px;gap:28px;border-bottom:1px solid #e8eaec;font-size:14px}
+.menu span{height:48px;line-height:48px;color:#606266}
+.menu .on{color:#1f6dff;border-bottom:2px solid #1f6dff}
+.tabs{background:#fff;display:flex;align-items:center;padding:6px 16px;gap:6px;border-bottom:1px solid #e8eaec}
+.tabs .t{border:1px solid #dcdfe6;padding:3px 10px;border-radius:3px;color:#606266}
+.tabs .t.on{background:#1f6dff;color:#fff;border-color:#1f6dff}
+.tabs .r{margin-left:auto;color:#909399;display:flex;gap:14px}
+.warnbar{background:#fdf6ec;border:1px solid #f5dab1;color:#e6a23c;margin:10px 16px 0;padding:8px 12px;border-radius:4px;display:flex}
+.warnbar .x{margin-left:auto;cursor:pointer}
+.layout{display:flex;gap:12px;padding:12px 16px}
+.main{flex:1;min-width:0;background:#fff;padding:16px;border-radius:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+select,input{height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 8px;font-size:12px;color:#606266;background:#fff;outline:none}
+select:focus,input:focus{border-color:#1f6dff}
+.w180{width:180px}.w130{width:130px}.w120{width:120px}
+.seg{display:inline-flex;border:1px solid #dcdfe6;border-radius:4px;overflow:hidden}
+.seg span{padding:0 12px;line-height:30px;cursor:pointer;color:#606266;border-right:1px solid #dcdfe6}
+.seg span:last-child{border-right:0}
+.seg .on{background:#1f6dff;color:#fff}
+.btn{height:32px;padding:0 15px;border-radius:4px;border:1px solid #dcdfe6;background:#fff;color:#606266;cursor:pointer;font-size:12px}
+.btn.pri{background:#1f6dff;border-color:#1f6dff;color:#fff}
+.btn.plain{color:#1f6dff;border-color:#1f6dff}
+.btn:hover{opacity:.85}
+.right{margin-left:auto;display:flex;gap:8px}
+.optnew{color:#1f6dff}
+.tblwrap{overflow-x:auto;border:1px solid #ebeef5}
+table{border-collapse:collapse;width:100%}
+th{background:#f5f7fa;color:#909399;font-weight:500;text-align:left;padding:8px 10px;white-space:nowrap;border-bottom:1px solid #ebeef5}
+td{padding:8px 10px;border-bottom:1px solid #ebeef5;white-space:nowrap;vertical-align:middle}
+tr.flash td{animation:fl 2.4s ease}
+@keyframes fl{0%{background:#fff3cd}100%{background:#fff}}
+.tag{display:inline-block;padding:0 6px;border-radius:3px;font-size:11px;line-height:18px;margin-right:4px;color:#fff}
+.ok{color:#67c23a}.fail{color:#f56c6c}
+.grey{color:#909399}
+.ava{display:inline-flex;flex-direction:column;align-items:center;cursor:zoom-in;vertical-align:middle}
+.ava img{width:32px;height:32px;border-radius:50%;border:1px solid #ebeef5;display:block}
+.ava small{color:#909399;font-size:10px;line-height:12px}
+.nick{max-width:140px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+.addr{max-width:260px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+.q{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;border-radius:50%;border:1px solid #c0c4cc;color:#909399;font-size:10px;margin-left:3px;cursor:help;position:relative}
+.q:hover::after{content:attr(data-tip);position:absolute;left:50%;top:20px;transform:translateX(-50%);background:#303133;color:#fff;padding:8px 10px;border-radius:4px;width:240px;white-space:normal;text-align:left;font-size:12px;line-height:1.6;z-index:50;font-weight:400}
+.foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px;color:#606266}
+.pg span{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;margin:0 2px;border-radius:3px;background:#f4f4f5}
+.pg .on{background:#1f6dff;color:#fff}
+.mk{display:inline-block;width:16px;height:16px;line-height:16px;border-radius:50%;background:#f56c6c;color:#fff;text-align:center;font-size:10px;font-weight:700;margin-left:3px;vertical-align:middle}
+/* notes */
+.notes{width:300px;flex-shrink:0;background:#fffdf5;border:1px solid #f5dab1;border-radius:4px;padding:12px 14px;align-self:flex-start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.notes h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center}
+.notes h4 a{margin-left:auto;font-weight:400;font-size:12px}
+.notes ol{padding-left:0;margin:0;list-style:none}
+.notes li{margin-bottom:10px;line-height:1.7;color:#606266}
+.notes li b{color:#303133}
+.notes.hide{width:auto}
+.notes.hide ol{display:none}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:100}
+.mask.show{display:flex}
+.dlg{background:#fff;border-radius:4px;width:460px;max-width:94vw;max-height:90vh;display:flex;flex-direction:column}
+.dlg.lg{width:1100px}
+.dlg .hd{padding:14px 18px;font-size:15px;display:flex;border-bottom:1px solid #ebeef5}
+.dlg .hd .x{margin-left:auto;cursor:pointer;color:#909399;font-size:16px}
+.dlg .bd{padding:18px;overflow:auto}
+.dlg .ft{padding:10px 18px 16px;display:flex;justify-content:flex-end;gap:8px}
+.fr{display:flex;align-items:center;margin-bottom:12px}
+.fr label{width:90px;text-align:right;padding-right:10px;color:#606266;flex-shrink:0}
+.fr label i{color:#f56c6c;font-style:normal}
+.err{color:#f56c6c;font-size:12px;margin:-6px 0 8px 90px;display:none}
+.cmp{display:flex;gap:40px;justify-content:center;align-items:center}
+.cmp div{text-align:center;color:#606266}
+.cmp img{width:160px;height:160px;border-radius:50%;border:1px solid #ebeef5;display:block;margin-bottom:8px}
+.arrow{font-size:28px;color:#c0c4cc}
+.chk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.chk label{display:flex;align-items:center;gap:4px;color:#606266}
+/* detail */
+.dhead{display:flex;gap:24px;margin-bottom:12px;color:#606266}
+.dtabs{display:flex;border-bottom:1px solid #e4e7ed;margin-bottom:12px;flex-wrap:wrap}
+.dtabs span{padding:8px 14px;cursor:pointer;color:#606266}
+.dtabs .on{color:#1f6dff;border-bottom:2px solid #1f6dff}
+.ph{height:240px;display:flex;align-items:center;justify-content:center;color:#909399;border:1px dashed #dcdfe6;border-radius:4px;font-size:14px}
+/* demo console */
+.demoBtn{position:fixed;left:16px;bottom:16px;background:#303133;color:#fff;border-radius:20px;padding:9px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:90;font-size:13px}
+.demo{position:fixed;left:16px;bottom:62px;width:340px;background:#fff;border:2px dashed #909399;border-radius:8px;padding:14px;z-index:90;display:none;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.demo.show{display:block}
+.demo .tt{font-weight:600;margin-bottom:4px}
+.demo .sub{color:#909399;margin-bottom:10px}
+.demo .fr label{width:70px}
+.demo .err{margin-left:70px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw img{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.sw img.on{border-color:#1f6dff}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #c2e7b0;color:#67c23a;padding:10px 18px;border-radius:4px;display:none;z-index:200}
+.toast.e{background:#fef0f0;border-color:#fbc4c4;color:#f56c6c}
+</style>
+</head>
+<body>
+
+<div class="topbar"><span class="logo">LG娱乐城(1170)</span><span>(UTC +8) 2026-12-02</span><span class="sp"></span><span>asean ▾</span></div>
+<div class="menu"><span>仪表盘</span><span>运营</span><span>游戏</span><span class="on">会员</span><span>代理</span><span>优惠</span><span>财务</span><span>报表</span><span>风控</span><span>系统</span></div>
+<div class="tabs"><span class="t">所有会员 ×</span><span class="t on">会员日志 ×</span><span class="r"><span>↺ 刷新</span><span>批量关闭 ▾</span><span>⛶</span></span></div>
+<div class="warnbar" id="wb">当前属于新站配置保护期间，若正式运营请联系商务或技术支持修改状态，避免会员进入游戏额度受限制<span class="x" onclick="wb.style.display='none'">×</span></div>
+
+<div class="layout">
+<div class="main">
+  <div class="filters">
+    <div class="seg" id="seg"><span class="on">日</span><span>周</span><span>月</span></div>
+    <input class="w130" value="2026-12-02 00:00:00"><span class="grey">至</span><input class="w130" value="2026-12-02 23:59:59">
+    <select class="w120" id="fType"><option value="acct">会员账号</option><option value="id">会员ID</option><option value="op">操作人</option></select>
+    <input class="w130" id="fVal" placeholder="请输入">
+    <select class="w130" id="fItem" onchange="syncOp()">
+      <option value="">操作项目：全部</option>
+      <option>账号信息</option><option>账号状态</option><option>安全验证</option><option>联系方式</option><option>提现账号</option><option>担保理赔</option><option>会员提现</option>
+      <option value="个人资料" class="optnew">个人资料（新增）</option>
+    </select><span class="mk" title="见右侧说明①">1</span>
+    <select class="w130" id="fOp"><option value="">操作：全部</option></select>
+    <select class="w120" id="fEntry"><option value="">操作入口：全部</option><option>大厅</option><option>后台</option></select>
+    <select class="w120" id="fRes"><option value="">操作结果：全部</option><option>成功</option><option>失败</option></select>
+    <button class="btn pri" onclick="doSearch()">搜索</button>
+    <button class="btn" onclick="doReset()">重置</button>
+    <div class="right"><button class="btn plain" onclick="openM('mExport')">⬆ 导出报表</button><button class="btn">📖 操作教程</button></div>
+  </div>
+
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>操作时间</th><th>会员ID</th><th>会员账号</th><th>操作项目</th><th>操作</th>
+      <th>变更前<span class="q" data-tip="头像：点击小图可查看大图对比。居住地址：详细地址只显示前3个字，点「查看」并输入安全码后可看到完整地址。">?</span><span class="mk">2</span></th>
+      <th>变更后<span class="q" data-tip="头像：点击小图可查看大图对比。居住地址：详细地址只显示前3个字，点「查看」并输入安全码后可看到完整地址。">?</span></th>
+      <th>备注<span class="q" data-tip="操作失败时，这里显示失败原因。">?</span></th><th>操作结果</th><th>操作入口</th><th>操作来源</th><th>操作人</th>
+    </tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div class="foot"><span id="total"></span><span class="pg"><span>‹</span><span class="on">1</span><span>›</span></span><select><option>20条/页</option><option>50条/页</option></select></div>
+</div>
+
+<div class="notes" id="notes">
+  <h4>需求说明<a onclick="toggleNotes()" id="nt">收起</a></h4>
+  <ol>
+    <li><span class="mk">1</span> <b>操作项目新增「个人资料」</b>：选中后「操作」联动出 修改昵称 / 修改头像 / 修改当前居住地 / 修改永久居住地。会员详情-会员日志 Tab 相同。</li>
+    <li><span class="mk">2</span> <b>变更前/后展示</b>：昵称显示文字；头像显示缩略图，点击弹出大图对比，默认头像标注「默认头像」；地址的地区明文，详细地址只显示前 3 字，点「查看」输入安全码后显示完整（刷新后恢复隐藏，查看行为记入后台操作日志）。为空时显示「无」。</li>
+    <li><span class="mk">3</span> <b>何时记录</b>：每改动一项记 1 条；值未变化不记；个人资料页底部「保存」一次改多项则多条、时间相同；永久居住地勾选「同上」保存，按修改永久居住地记录；首次填写变更前为「无」，清空则变更后为「无」。</li>
+    <li><span class="mk">4</span> <b>失败也记录</b>：提交后被平台拒绝（昵称长度或格式不符、图片格式或大小不符、详细地址超长）记为失败，备注写原因，变更后为会员提交的内容（未生效）。前台本地校验未提交的不记。</li>
+    <li><span class="mk">5</span> <b>入口/来源/操作人</b>：前台会员自改 → 大厅 / 会员 / 会员账号；后台代改 → 后台 / 客服 / 后台账号，备注为后台填写的备注。</li>
+    <li><span class="mk">6</span> <b>导出</b>：字段不变；头像导出图片地址（默认头像导出「默认头像」），地址只导出隐藏格式，不导出完整地址。</li>
+    <li class="grey">左下角「模拟前台修改」仅为演示：模拟会员在前台修改资料，看日志如何新增，不属于需求页面。</li>
+  </ol>
+</div>
+</div>
+
+<!-- 安全码 -->
+<div class="mask" id="mCode"><div class="dlg">
+  <div class="hd">温馨提示<span class="x" onclick="closeM('mCode')">×</span></div>
+  <div class="bd">
+    <p style="margin:0 0 12px;color:#606266">⚠️ 查看完整居住地址需要输入安全码，本次查看将记入后台操作日志。</p>
+    <div class="fr"><label><i>*</i> 安全码<span class="q" data-tip="安全码由后台管理员提供。">?</span></label><input type="password" id="codeIn" class="w180" placeholder="请输入安全码" style="flex:1"></div>
+    <div class="err" id="codeErr">安全码错误，请重新输入</div>
+    <p class="grey" style="margin:0">演示：安全码填 123456</p>
+  </div>
+  <div class="ft"><button class="btn" onclick="closeM('mCode')">取消</button><button class="btn pri" onclick="checkCode()">确认</button></div>
+</div></div>
+
+<!-- 头像对比 -->
+<div class="mask" id="mAva" onclick="if(event.target===this)closeM('mAva')"><div class="dlg" style="width:520px">
+  <div class="hd">头像对比<span class="x" onclick="closeM('mAva')">×</span></div>
+  <div class="bd"><div class="cmp" id="cmp"></div></div>
+</div></div>
+
+<!-- 导出 -->
+<div class="mask" id="mExport"><div class="dlg" style="width:620px">
+  <div class="hd">导出报表<span class="x" onclick="closeM('mExport')">×</span></div>
+  <div class="bd">
+    <div style="margin-bottom:10px"><label><input type="checkbox" id="chkAll" checked onchange="document.querySelectorAll('.ef').forEach(c=>c.checked=this.checked)" style="height:auto"> 全选</label></div>
+    <div class="chk" id="chkBox"></div>
+    <div class="err" id="exErr" style="margin:10px 0 0">请至少勾选 1 个导出字段</div>
+  </div>
+  <div class="ft"><button class="btn" onclick="closeM('mExport')">取消</button><button class="btn pri" onclick="doExport()">确认</button></div>
+</div></div>
+
+<!-- 会员详情 -->
+<div class="mask" id="mDetail"><div class="dlg lg">
+  <div class="hd">会员详情<span class="x" onclick="closeM('mDetail')">×</span></div>
+  <div class="bd">
+    <div class="dhead" id="dhead"></div>
+    <div class="dtabs" id="dtabs"></div>
+    <div id="dbody"></div>
+  </div>
+</div></div>
+
+<!-- 演示控制台 -->
+<div class="demoBtn" onclick="demo.classList.toggle('show')">🧪 模拟前台修改</div>
+<div class="demo" id="demo">
+  <div class="tt">模拟前台修改（演示用，非需求页面）</div>
+  <div class="sub">提交后，后台会员日志会新增对应记录</div>
+  <div class="fr"><label>会员</label><select id="dMem" style="flex:1" onchange="fillCur()"></select></div>
+  <div class="fr"><label>修改项</label><select id="dItem" style="flex:1" onchange="renderDemoInput()">
+    <option>修改昵称</option><option>修改头像</option><option>修改当前居住地</option><option>修改永久居住地</option></select></div>
+  <div id="dInput"></div>
+  <div class="fr"><label>结果</label><select id="dRes" style="flex:1" onchange="dReason.style.display=this.value==='失败'?'flex':'none'"><option>成功</option><option>失败</option></select></div>
+  <div class="fr" id="dReason" style="display:none"><label>失败原因</label><select id="dReasonSel" style="flex:1"></select></div>
+  <div class="fr"><label>修改方</label><select id="dWho" style="flex:1"><option value="m">会员在前台自改</option><option value="a">后台客服代改</option></select></div>
+  <div class="err" id="dErr" style="margin-left:0"></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" onclick="demo.classList.remove('show')">关闭</button><button class="btn pri" onclick="demoSubmit()">提交保存</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- 头像 ----------
+function avaSvg(bg, ch){
+  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='${bg}'/><text x='40' y='52' font-size='34' text-anchor='middle' fill='#fff' font-family='Arial'>${ch}</text></svg>`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(s);
+}
+const DEF_AVA='data:image/svg+xml;utf8,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='#e4e7ed'/><circle cx='40' cy='31' r='14' fill='#c0c4cc'/><path d='M14 72c4-16 16-22 26-22s22 6 26 22z' fill='#c0c4cc'/></svg>");
+const AVAS=[
+  {src:avaSvg('#1f6dff','T')},{src:avaSvg('#67c23a','★')},{src:avaSvg('#e6a23c','♠')},
+  {src:avaSvg('#f56c6c','♥')},{src:avaSvg('#9b59b6','K')},{src:avaSvg('#16a5a5','8')}
+];
+const DEF={src:DEF_AVA,def:true};
+
+// ---------- 会员 ----------
+const MEMBERS=[
+  {id:'10086321',acct:'Tavian',tag:['VIP3','#67c23a'],nick:'幸运小七',ava:AVAS[0],cur:{r:'广东省 深圳市 南山区',d:'科技园南区高新南七道18号'},perm:{r:'湖南省 长沙市 岳麓区',d:'麓山南路932号'}},
+  {id:'10092217',acct:'lucky888',tag:['大R','#e6a23c'],nick:'',ava:DEF,cur:null,perm:{r:'福建省 厦门市 思明区',d:'鹭江道8号'}},
+  {id:'10077450',acct:'ben2026a',tag:['新人','#1f6dff'],nick:'阿杰',ava:AVAS[2],cur:{r:'四川省 成都市 武侯区',d:'天府大道北段1700号'},perm:null},
+];
+const byAcct=a=>MEMBERS.find(m=>m.acct===a);
+
+// ---------- 日志数据 ----------
+let seq=0;
+const rows=[];
+function addRow(o,front){o.k=++seq; front?rows.unshift(o):rows.push(o); return o;}
+const M0=MEMBERS[0],M1=MEMBERS[1],M2=MEMBERS[2];
+addRow({t:'2026-12-02 18:42:16',m:M0,item:'个人资料',op:'修改昵称',type:'text',b:'小七',a:'幸运小七',rm:'-',res:'成功',en:'大厅',src:'会员',who:'Tavian'});
+addRow({t:'2026-12-02 18:42:16',m:M0,item:'个人资料',op:'修改当前居住地',type:'addr',b:{r:'广东省 广州市 天河区',d:'体育西路191号'},a:M0.cur,rm:'-',res:'成功',en:'大厅',src:'会员',who:'Tavian'});
+addRow({t:'2026-12-02 17:20:03',m:M1,item:'个人资料',op:'修改昵称',type:'text',b:'无',a:'超级无敌幸运大赢家八八八八号',rm:'昵称长度或格式不符合要求',res:'失败',en:'大厅',src:'会员',who:'lucky888'});
+addRow({t:'2026-12-02 16:05:51',m:M0,item:'个人资料',op:'修改头像',type:'ava',b:DEF,a:AVAS[0],rm:'-',res:'成功',en:'大厅',src:'会员',who:'Tavian'});
+addRow({t:'2026-12-02 15:31:40',m:M2,item:'个人资料',op:'修改永久居住地',type:'addr',b:{r:'四川省 绵阳市 涪城区',d:'临园路东段66号'},a:null,rm:'-',res:'成功',en:'大厅',src:'会员',who:'ben2026a'});
+addRow({t:'2026-12-02 14:12:09',m:M1,item:'个人资料',op:'修改永久居住地',type:'addr',b:null,a:M1.perm,rm:'会员来电要求补录地址',res:'成功',en:'后台',src:'客服',who:'asean'});
+addRow({t:'2026-12-02 13:48:27',m:M2,item:'个人资料',op:'修改头像',type:'ava',b:AVAS[1],a:AVAS[2],rm:'图片格式或大小不符合要求',res:'失败',en:'大厅',src:'会员',who:'ben2026a'});
+addRow({t:'2026-12-02 11:02:44',m:M0,item:'联系方式',op:'修改Telegram',type:'text',b:'@tavian_old',a:'@tavian7',rm:'-',res:'成功',en:'大厅',src:'会员',who:'Tavian'});
+addRow({t:'2026-12-02 10:15:30',m:M2,item:'安全验证',op:'修改登录密码',type:'text',b:'******',a:'******',rm:'-',res:'成功',en:'大厅',src:'会员',who:'ben2026a'});
+addRow({t:'2026-12-02 09:40:12',m:M1,item:'账号状态',op:'修改账号状态',type:'text',b:'正常',a:'禁止提现',rm:'风控核查',res:'成功',en:'后台',src:'客服',who:'asean'});
+
+const OPS={'账号信息':['修改会员层级','修改会员标签','修改上级代理'],'账号状态':['修改账号状态'],'安全验证':['修改登录密码','重置提现密码'],
+ '联系方式':['修改手机号','修改Telegram','修改Whatsapp'],'提现账号':['添加提现账号','删除提现账号'],'担保理赔':['申请理赔'],'会员提现':['申请提现'],
+ '个人资料':['修改昵称','修改头像','修改当前居住地','修改永久居住地']};
+
+// ---------- 渲染 ----------
+const revealed=new Set();
+let pendingReveal=null;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function cell(r,side){
+  const v=r[side];
+  if(r.type==='ava'){
+    if(!v) return '<span class="grey">无</span>';
+    return `<span class="ava" onclick="showAva(${r.k})"><img src="${v.src}">${v.def?'<small>默认头像</small>':''}</span>`;
+  }
+  if(r.type==='addr'){
+    if(!v) return '<span class="grey">无</span>';
+    const full=v.r+' '+v.d;
+    const txt=revealed.has(r.k)?full:(v.r+' '+v.d.slice(0,3)+'****');
+    return `<span class="addr" title="${revealed.has(r.k)?esc(full):''}">${esc(txt)}</span>`;
+  }
+  if(v===null||v===''||v==='无') return '<span class="grey">无</span>';
+  return `<span class="nick" title="${esc(v)}">${esc(v)}</span>`;
+}
+function rowHtml(r,flash){
+  let after=cell(r,'a');
+  if(r.type==='addr' && (r.a||r.b) && !revealed.has(r.k)) after+=` <a onclick="askCode(${r.k})">查看</a>`;
+  return `<tr class="${flash?'flash':''}">
+    <td>${r.t}</td>
+    <td><a onclick="openDetail('${r.m.acct}')">${r.m.id}</a></td>
+    <td><span class="tag" style="background:${r.m.tag[1]}">${r.m.tag[0]}</span>${r.m.acct}</td>
+    <td>${r.item}</td><td>${r.op}</td>
+    <td>${cell(r,'b')}</td><td>${after}</td>
+    <td>${r.rm==='-'?'<span class="grey">-</span>':esc(r.rm)}</td>
+    <td class="${r.res==='成功'?'ok':'fail'}">${r.res}</td>
+    <td>${r.en}</td><td>${r.src}</td><td>${r.who}</td></tr>`;
+}
+let flashK=null;
+let filt={};
+function match(r,f){
+  if(f.item && r.item!==f.item) return false;
+  if(f.op && r.op!==f.op) return false;
+  if(f.en && r.en!==f.en) return false;
+  if(f.res && r.res!==f.res) return false;
+  if(f.acct && r.m.acct!==f.acct) return false;
+  if(f.val){
+    const v=f.val.toLowerCase();
+    if(f.type==='acct' && !r.m.acct.toLowerCase().includes(v)) return false;
+    if(f.type==='id' && !r.m.id.includes(v)) return false;
+    if(f.type==='op' && !r.who.toLowerCase().includes(v)) return false;
+  }
+  return true;
+}
+function render(){
+  const list=rows.filter(r=>match(r,filt));
+  tb.innerHTML=list.length?list.map(r=>rowHtml(r,r.k===flashK)).join(''):'<tr><td colspan="12" style="text-align:center;color:#909399;padding:30px">暂无数据</td></tr>';
+  total.textContent='共 '+list.length+' 条';
+  if(document.getElementById('mDetail').classList.contains('show') && curTab==='会员日志') renderDetailLog();
+}
+function syncOp(sel,opSel){
+  sel=sel||fItem; opSel=opSel||fOp;
+  const ops=OPS[sel.value]||[];
+  opSel.innerHTML='<option value="">操作：全部</option>'+ops.map(o=>`<option>${o}</option>`).join('');
+}
+function doSearch(){filt={type:fType.value,val:fVal.value.trim(),item:fItem.value,op:fOp.value,en:fEntry.value,res:fRes.value};flashK=null;render();}
+function doReset(){fType.value='acct';fVal.value='';fItem.value='';syncOp();fEntry.value='';fRes.value='';filt={};render();}
+document.querySelectorAll('#seg span').forEach(s=>s.onclick=()=>{document.querySelectorAll('#seg span').forEach(x=>x.classList.remove('on'));s.classList.add('on');});
+
+// ---------- 弹框 ----------
+function openM(id){document.getElementById(id).classList.add('show');}
+function closeM(id){document.getElementById(id).classList.remove('show');}
+function toast(msg,err){toastEl=document.getElementById('toast');toastEl.textContent=msg;toastEl.className='toast'+(err?' e':'');toastEl.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>toastEl.style.display='none',2200);}
+function askCode(k){pendingReveal=k;codeIn.value='';codeErr.style.display='none';openM('mCode');setTimeout(()=>codeIn.focus(),50);}
+function checkCode(){
+  if(codeIn.value!=='123456'){codeErr.style.display='block';return;}
+  revealed.add(pendingReveal);closeM('mCode');render();toast('已显示完整地址，本次查看已记入后台操作日志');
+}
+codeIn.addEventListener('keydown',e=>{if(e.key==='Enter')checkCode();});
+function showAva(k){
+  const r=rows.find(x=>x.k===k);
+  const box=(v,l)=>v?`<div><img src="${v.src}">${l}${v.def?'（默认头像）':''}</div>`:`<div><div style="width:160px;height:160px;border-radius:50%;border:1px dashed #dcdfe6;display:flex;align-items:center;justify-content:center;margin-bottom:8px;color:#c0c4cc">无</div>${l}</div>`;
+  cmp.innerHTML=box(r.b,'变更前')+'<span class="arrow">→</span>'+box(r.a,'变更后')+(r.res==='失败'?'':'');
+  if(r.res==='失败') cmp.insertAdjacentHTML('afterend','');
+  openM('mAva');
+}
+const EXF=['操作时间','会员ID','会员账号','操作项目','操作','变更前','变更后','操作结果','操作入口','操作来源','操作人','客户端类型','浏览器','操作IP','系统版本','设备品牌','设备型号','设备号','设备指纹','操作地区','备注'];
+chkBox.innerHTML=EXF.map(f=>`<label><input type="checkbox" class="ef" checked style="height:auto" onchange="chkAll.checked=[...document.querySelectorAll('.ef')].every(c=>c.checked)">${f}</label>`).join('');
+function doExport(){
+  if(![...document.querySelectorAll('.ef')].some(c=>c.checked)){exErr.style.display='block';return;}
+  exErr.style.display='none';closeM('mExport');toast('导出任务已提交，请到「下载中心」查看');
+}
+
+// ---------- 会员详情 ----------
+const DTABS=['会员概览','联系方式','个人资料','提现账号','账户交易','投注统计','会员消息','会员日志','登录设备','账号同关联'];
+let curTab='会员日志',curMem=null,dFilt={};
+function openDetail(acct){
+  curMem=byAcct(acct);curTab='会员日志';dFilt={};
+  dhead.innerHTML=`<span>币种：CNY 📋</span><span>会员账号：${curMem.acct} 📋</span><span>会员ID：${curMem.id} 📋</span>`;
+  renderDTabs();openM('mDetail');
+}
+function renderDTabs(){
+  dtabs.innerHTML=DTABS.map(t=>`<span class="${t===curTab?'on':''}" onclick="curTab='${t}';renderDTabs()">${t}</span>`).join('');
+  if(curTab==='会员日志'){
+    dbody.innerHTML=`<div class="filters">
+      <select class="w130" id="dfItem" onchange="syncOp(dfItem,dfOp)"><option value="">操作项目：全部</option>${Object.keys(OPS).map(k=>`<option value="${k}">${k}${k==='个人资料'?'（新增）':''}</option>`).join('')}</select>
+      <select class="w130" id="dfOp"><option value="">操作：全部</option></select>
+      <button class="btn pri" onclick="dFilt={item:dfItem.value,op:dfOp.value};renderDetailLog()">搜索</button>
+      <div class="right"><button class="btn plain" onclick="openM('mExport')">⬆ 导出</button></div></div>
+      <div class="tblwrap"><table><thead><tr><th>操作时间</th><th>会员ID</th><th>会员账号</th><th>操作项目</th><th>操作</th><th>变更前</th><th>变更后</th><th>备注</th><th>操作结果</th><th>操作入口</th><th>操作来源</th><th>操作人</th></tr></thead><tbody id="dtb"></tbody></table></div>
+      <p class="grey" style="margin:8px 0 0">设备、IP 等列沿用现有规则，原型中省略。</p>`;
+    renderDetailLog();
+  } else {
+    dbody.innerHTML=`<div class="ph">「${curTab}」现有页面</div>`;
+  }
+}
+function renderDetailLog(){
+  const el=document.getElementById('dtb'); if(!el) return;
+  const list=rows.filter(r=>r.m===curMem && match(r,dFilt));
+  el.innerHTML=list.length?list.map(r=>rowHtml(r,false)).join(''):'<tr><td colspan="12" style="text-align:center;color:#909399;padding:30px">暂无数据</td></tr>';
+}
+
+// ---------- 演示控制台 ----------
+dMem.innerHTML=MEMBERS.map(m=>`<option>${m.acct}</option>`).join('');
+let pickAva=null;
+const REASONS={'修改昵称':['昵称长度或格式不符合要求'],'修改头像':['图片格式或大小不符合要求'],
+ '修改当前居住地':['详细地址长度超出限制'],'修改永久居住地':['详细地址长度超出限制']};
+function renderDemoInput(){
+  const it=dItem.value,m=byAcct(dMem.value);
+  dReasonSel.innerHTML=REASONS[it].map(x=>`<option>${x}</option>`).join('');
+  dErr.style.display='none';
+  if(it==='修改昵称'){
+    dInput.innerHTML=`<div class="fr"><label>当前</label><span class="grey">${m.nick?esc(m.nick):'无'}</span></div>
+      <div class="fr"><label>新昵称</label><input id="dNick" style="flex:1" placeholder="留空表示清空昵称"></div>`;
+  } else if(it==='修改头像'){
+    pickAva=null;
+    dInput.innerHTML=`<div class="fr"><label>当前</label><img src="${m.ava.src}" style="width:30px;height:30px;border-radius:50%"></div>
+      <div class="fr"><label>新头像</label><div class="sw" id="sw">${[DEF,...AVAS].map((a,i)=>`<img src="${a.src}" data-i="${i}" title="${a.def?'默认头像':''}">`).join('')}</div></div>`;
+    sw.querySelectorAll('img').forEach(img=>img.onclick=()=>{sw.querySelectorAll('img').forEach(x=>x.classList.remove('on'));img.classList.add('on');pickAva=[DEF,...AVAS][+img.dataset.i];});
+  } else {
+    const v=it==='修改当前居住地'?m.cur:m.perm;
+    dInput.innerHTML=`<div class="fr"><label>当前</label><span class="grey" style="white-space:normal">${v?esc(v.r+' '+v.d):'无'}</span></div>
+      <div class="fr"><label>地区</label><select id="dReg" style="flex:1"><option>广东省 深圳市 福田区</option><option>浙江省 杭州市 西湖区</option><option>上海市 浦东新区</option><option value="">（清空地址）</option></select></div>${it==='修改永久居住地'?`<div class="fr"><label></label><label style="width:auto;text-align:left;display:flex;align-items:center;gap:4px;color:#606266"><input type="checkbox" id="dSame" style="height:auto" onchange="sameUp()"> 同上（带出当前居住地）</label></div>`:''}
+      <div class="fr"><label>详细地址</label><input id="dDet" style="flex:1" value="深南大道6008号"></div>`;
+  }
+}
+function fillCur(){renderDemoInput();}
+function sameUp(){const m=byAcct(dMem.value),c=m.cur;const on=dSame.checked;dReg.disabled=dDet.disabled=on;
+  if(on&&c){if(![...dReg.options].some(o=>o.value===c.r))dReg.insertAdjacentHTML('afterbegin',`<option>${c.r}</option>`);dReg.value=c.r;dDet.value=c.d;}
+  if(on&&!c){dSame.checked=false;dReg.disabled=dDet.disabled=false;toast('当前居住地为空，无法同上',true);}}
+function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `2026-12-02 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+function demoSubmit(){
+  const m=byAcct(dMem.value),it=dItem.value,fail=dRes.value==='失败',admin=dWho.value==='a';
+  let type,b,a,key;
+  if(it==='修改昵称'){type='text';b=m.nick||'无';a=dNick.value.trim()||'无';key='nick';}
+  else if(it==='修改头像'){
+    if(!pickAva){dErr.textContent='请选择新头像';dErr.style.display='block';return;}
+    type='ava';b=m.ava;a=pickAva;key='ava';}
+  else{type='addr';key=it==='修改当前居住地'?'cur':'perm';b=m[key];
+    a=dReg.value?{r:dReg.value,d:dDet.value.trim()}:null;
+    if(a&&!a.d){dErr.textContent='请输入详细地址';dErr.style.display='block';return;}}
+  const same=type==='addr'?JSON.stringify(b)===JSON.stringify(a):(b===a);
+  if(same){toast('内容未变化，不产生日志');return;}
+  dErr.style.display='none';
+  const r=addRow({t:nowStr(),m,item:'个人资料',op:it,type,b,a,
+    rm:fail?dReasonSel.value:(admin?'后台代为修改':'-'),res:fail?'失败':'成功',
+    en:admin?'后台':'大厅',src:admin?'客服':'会员',who:admin?'asean':m.acct},true);
+  if(!fail){ if(key==='nick') m.nick=(a==='无'?'':a); else m[key]=a; }
+  flashK=r.k; render(); renderDemoInput();
+  toast(fail?'前台提示失败，会员日志新增 1 条「失败」记录':'保存成功，会员日志新增 1 条记录',fail);
+}
+renderDemoInput();
+
+function toggleNotes(){notes.classList.toggle('hide');nt.textContent=notes.classList.contains('hide')?'展开':'收起';}
+render();
+</script>
+</body>
+</html>
