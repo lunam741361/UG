@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>会员概览-注册设备号/最后登录设备号 跳转 —— 交互原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.5 ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#606266;background:#f0f2f5;min-width:1360px}
+button{font-family:inherit}
+.topbar{height:48px;background:#0b63c8;color:#fff;display:flex;align-items:center;padding:0 20px}
+.logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;width:240px}
+.logo i{width:34px;height:26px;border-radius:4px;background:linear-gradient(135deg,#f6c64a,#c47a12);display:inline-block}
+.nav{display:flex;height:48px}
+.nav span{width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;gap:1px;color:#e6efff}
+.nav span b{font-size:13px;font-weight:400;opacity:.9}
+.nav span.on{background:rgba(255,255,255,.18);color:#fff}
+.tz{margin-left:auto;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:2px 10px;font-size:12px;margin-right:16px}
+.mtabs{height:40px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 16px;border-bottom:1px solid #ebeef5}
+.mtab{height:26px;line-height:24px;padding:0 8px;border:1px solid #dcdfe6;border-radius:4px;font-size:12px;color:#606266;cursor:pointer}
+.mtab.on{color:#409eff;border-color:#409eff;background:#ecf5ff}
+.mtabs .r{margin-left:auto;display:flex;gap:14px;color:#303133;font-size:13px}
+.crumb{padding:10px 16px;font-size:13px;color:#606266}
+.page{background:#fff;margin:0 16px 16px;padding:12px 16px 16px;border-radius:4px;min-height:620px}
+.ptabs{display:flex;border-bottom:2px solid #e4e7ed;margin-bottom:12px}
+.ptabs span{padding:0 0 8px;color:#409eff;border-bottom:2px solid #409eff;margin-bottom:-2px;font-weight:500}
+.ptabs a{margin-left:auto;color:#409eff;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.sel,.ipt{height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 10px;font-size:13px;color:#606266;background:#fff}
+.ipt::placeholder{color:#a8abb2}
+.filled{border-color:#409eff!important;box-shadow:0 0 0 2px rgba(64,158,255,.18);transition:.3s}
+.seg{display:flex}
+.seg span{height:32px;line-height:30px;padding:0 14px;border:1px solid #dcdfe6;margin-left:-1px;cursor:pointer;background:#fff}
+.seg span:first-child{border-radius:4px 0 0 4px;margin-left:0}.seg span:last-child{border-radius:0 4px 4px 0}
+.seg span.on{background:#409eff;color:#fff;border-color:#409eff}
+.btn{height:32px;padding:0 15px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn.p{background:#409eff;border-color:#409eff;color:#fff}
+.rb{margin-left:auto;display:flex;gap:8px}
+.tw{overflow-x:auto;border:1px solid #ebeef5;border-radius:4px}
+table{border-collapse:collapse;width:100%}
+th{color:#909399;font-weight:500;text-align:center;padding:10px 8px;border-bottom:1px solid #ebeef5;white-space:nowrap;background:#fff;font-size:13px}
+td{padding:8px;border-bottom:1px solid #ebeef5;white-space:nowrap;text-align:center;font-size:13px}
+.sub{color:#909399;font-size:12px}
+.lk{color:#409eff;cursor:pointer}
+.v0{display:inline-block;background:#e8f5e1;color:#67c23a;border-radius:8px;padding:0 6px;font-size:11px;margin-bottom:2px}
+.tag{display:inline-block;padding:0 7px;border-radius:4px;font-size:12px;line-height:20px;border:1px solid}
+.tag.ok{color:#67c23a;background:#f0f9eb;border-color:#e1f3d8}
+.tag.warn{color:#e6a23c;background:#fdf6ec;border-color:#faecd8}
+.tag.bad{color:#f56c6c;background:#fef0f0;border-color:#fde2e2}
+.foot{display:flex;align-items:center;gap:12px;padding-top:12px;font-size:13px}
+.foot .pg{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pgn{display:inline-block;min-width:26px;line-height:26px;text-align:center;border-radius:3px;background:#409eff;color:#fff}
+.empty{color:#909399;padding:40px 0}
+/* dialog */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:50}
+.dlg{position:fixed;left:50%;top:4vh;transform:translateX(-50%);width:90%;max-width:1296px;height:92vh;background:#fff;border-radius:4px;z-index:60;display:none;flex-direction:column;padding:16px}
+.show{display:flex!important}
+.mask.show{display:block!important}
+.dh{display:flex;align-items:center;gap:10px;font-size:14px;color:#303133;padding-bottom:8px}
+.dh b{font-weight:600}.dh .sp{color:#dcdfe6}.dh .cp{color:#909399;cursor:pointer;font-size:12px}
+.dh .x{margin-left:auto;font-size:18px;color:#909399;cursor:pointer}
+.dtabs{display:flex;border-bottom:2px solid #e4e7ed}
+.dtab{padding:0 20px 8px 0;cursor:pointer;font-size:14px;color:#303133;font-weight:500;margin-bottom:-2px;border-bottom:2px solid transparent;margin-right:20px;padding-right:0}
+.dtab.on{color:#409eff;border-color:#409eff}
+.dbody{flex:1;overflow:auto;margin-top:12px;border:1px solid #ebeef5;border-bottom:0}
+.ovr{display:flex;border-bottom:1px solid #ebeef5;font-size:13px}
+.ovl{width:130px;flex:none;background:#fafafa;border-right:1px solid #ebeef5;padding:8px 12px;font-weight:500;color:#606266;display:flex;align-items:center;gap:4px}
+.ovv{flex:1;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.acts{display:flex;gap:10px;flex:none;font-size:12px}
+.acts span{color:#409eff;cursor:pointer;font-weight:500}
+.acts span.dis{color:#a0cfff;cursor:not-allowed}
+.olink{color:#409eff;font-weight:600;cursor:pointer}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.cnt{margin-top:3px;display:flex;align-items:center;gap:3px;font-size:12px;color:#909399}
+.red{color:#f56c6c}
+.q{display:inline-flex;width:14px;height:14px;border-radius:50%;background:#1f6dff;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;cursor:help}
+.new{outline:2px dashed #f56c6c;outline-offset:2px;border-radius:2px}
+body:not(.marks) .new{outline:none}
+.mk{display:none;width:16px;height:16px;line-height:16px;border-radius:50%;background:#f56c6c;color:#fff;font-size:10px;text-align:center;font-style:normal;font-weight:400;margin-left:2px}
+body.marks .mk{display:inline-block}
+.dft{display:flex;justify-content:flex-end;padding-top:10px}
+.ph{height:100%;min-height:360px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#909399;background:#fafafa}
+.tip{position:fixed;background:#303133;color:#fff;padding:6px 10px;border-radius:4px;font-size:12px;max-width:320px;z-index:500;pointer-events:none;display:none}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #e1f3d8;color:#67c23a;padding:8px 16px;border-radius:4px;z-index:600;display:none}
+/* notes */
+.nbtn{position:fixed;right:0;top:220px;background:#303133;color:#fff;writing-mode:vertical-rl;padding:12px 6px;border-radius:4px 0 0 4px;cursor:pointer;z-index:400;letter-spacing:2px}
+.notes{position:fixed;right:0;top:0;bottom:0;width:380px;background:#fff;box-shadow:-4px 0 16px rgba(0,0,0,.12);z-index:401;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+.notes.open{transform:none}
+.nh{padding:14px 16px;border-bottom:1px solid #ebeef5;font-size:14px;font-weight:600;color:#303133;display:flex}
+.nh b{margin-left:auto;cursor:pointer;font-weight:400;color:#909399}
+.nb{padding:12px 16px;overflow:auto;font-size:12px;line-height:1.75;color:#303133}
+.nb h5{font-size:13px;color:#409eff;margin:14px 0 6px}.nb h5:first-child{margin-top:0}
+.nb table{margin:4px 0 8px}.nb td,.nb th{font-size:12px;text-align:left;padding:4px 6px;border:1px solid #ebeef5;white-space:normal}
+.nb th{background:#f5f7fa;color:#606266}
+.nb label{display:flex;gap:6px;align-items:center;cursor:pointer;margin:3px 0}
+</style>
+</head>
+<body class="marks">
+
+<div class="topbar">
+  <div class="logo"><i></i>王朝娱乐</div>
+  <div class="nav"><span>▦<b>仪表盘</b></span><span>▤<b>运营</b></span><span>◉<b>游戏</b></span><span class="on">👥<b>会员</b></span><span>⛬<b>代理</b></span><span>✦<b>优惠</b></span><span>▣<b>财务</b></span><span>▥<b>报表</b></span><span>◈<b>风控</b></span><span>⚙<b>系统</b></span></div>
+  <span class="tz">🕓 时区：UTC+08:00</span><b>tavian</b>
+</div>
+<div class="mtabs" id="mtabs"></div>
+<div class="crumb" id="crumb">会员 / 所有会员</div>
+
+<!-- 所有会员 -->
+<div class="page" id="pgAll">
+  <div class="ptabs"><span>所有会员</span><a>操作教程</a></div>
+  <div class="row">
+    <select class="sel" id="aCur" style="width:160px"><option>全部币种</option><option>人民币</option><option>USDT</option></select>
+    <div class="rb"><button class="btn p">+ 新增会员</button><button class="btn">⬆ 导入 ▾</button><button class="btn">⬆ 导出报表 ▾</button><button class="btn">查询批量备注</button></div>
+  </div>
+  <div class="row">
+    <select class="sel" id="aDim" style="width:140px"><option>注册时间</option><option>最后登录时间</option><option>首充时间</option></select>
+    <div class="seg" id="aSeg"><span>日</span><span>周</span><span>月</span></div>
+    <input class="ipt" id="aStart" placeholder="开始日期" style="width:150px"><span>至</span><input class="ipt" id="aEnd" placeholder="结束日期" style="width:150px">
+    <select class="sel" id="aCond" style="width:160px"><option value="">请选择搜索条件</option><option>会员层级</option><option>VIP等级</option><option>会员标签</option><option>在线状态</option><option>账号状态</option><option>登录记录</option><option>注册设备系统</option><option>注册来源</option></select>
+    <select class="sel" id="aType" style="width:150px">
+      <optgroup label="账号/身份类"><option>精准会员账号</option><option>模糊会员账号</option><option>会员ID</option><option>上级代理ID</option><option>上级代理账号</option><option>顶层代理ID</option><option>顶层代理账号</option><option>邀请人ID</option><option>邀请人</option><option>精准姓名</option><option>模糊姓名</option><option>精准提现账号地址</option><option>模糊提现账号地址</option><option>手机号</option><option>邮箱</option></optgroup>
+      <optgroup label="社交账号类"><option>Whatsapp</option><option>Facebook</option><option>Telegram</option><option>Zalo</option><option>Line</option><option>NO钱包</option><option>X(Twitter)</option><option>Threads</option><option>Instagram</option><option>微信</option></optgroup>
+      <optgroup label="代理信息类"><option>俱乐部ID</option></optgroup>
+      <optgroup label="地址/证件/设备类"><option>PIX类型</option><option>PIX地址</option><option>身份ID</option><option>注册IP</option><option>注册域名</option><option>注册设备号</option><option>注册设备名称</option><option>最后登录IP</option><option>最后登录域名</option><option>最后登录设备号</option><option>最后登录设备名称</option><option>同关联账号</option></optgroup>
+    </select>
+    <input class="ipt" id="aVal" placeholder="请输入搜索内容" style="width:320px">
+    <button class="btn p" onclick="searchAll()">搜索</button><button class="btn">高级搜索</button><button class="btn" onclick="resetAll()">重置</button>
+  </div>
+  <div class="tw" id="aTable"></div>
+  <div class="foot"><label><input type="checkbox"> 全选当前页</label><label><input type="checkbox"> 全选所有结果</label><select class="sel" style="height:28px"><option>批量操作</option></select><span>已选择 0 条数据</span><button class="btn" style="height:28px">⬆ 导出报表</button>
+    <div class="pg"><span class="pgn">1</span><span id="aTotal"></span><select class="sel" style="height:28px"><option>100条/页</option></select></div></div>
+</div>
+
+<!-- 会员日志（菜单页） -->
+<div class="page" id="pgLog" style="display:none">
+  <div class="ptabs"><span>会员日志</span><a>📖 操作教程</a></div>
+  <div class="row"><div class="rb"><button class="btn">⬇ 导出报表</button></div></div>
+  <div class="row">
+    <div class="seg" id="lSeg"><span class="on">日</span><span>周</span><span>月</span></div>
+    <input class="ipt" id="lStart" value="2026-12-04 00:00:00" style="width:165px"><span>至</span><input class="ipt" id="lEnd" value="2026-12-04 23:59:59" style="width:165px">
+    <select class="sel" id="lType" style="width:120px"><option>会员ID</option><option>会员账号</option><option>会员标签</option><option>手机号</option><option>客户端类型</option><option>身份ID</option><option>设备号</option><option>设备指纹</option><option>操作人</option><option>操作IP</option></select>
+    <input class="ipt" id="lVal" placeholder="请输入搜索内容" style="width:320px">
+    <select class="sel"><option>全部操作项</option></select><select class="sel"><option>全部</option></select><select class="sel"><option>全部操作结果</option></select>
+    <button class="btn p">搜索</button><button class="btn" onclick="resetLog()">重置</button>
+  </div>
+  <div class="tw"><table><tr><th>操作时间</th><th>会员ID</th><th>会员账号</th><th>操作项目</th><th>操作</th><th>变更前</th><th>变更后</th><th>备注</th><th>操作结果</th><th>操作入口</th><th>操作来源</th><th>操作人</th><th>客户端类型</th><th>浏览器品牌</th><th>操作系统</th><th>系统版本</th><th>设备品牌</th><th>设备型号</th><th>设备号</th><th>设备指纹</th><th>操作IP/IP地区</th></tr>
+  <tr><td colspan="21" class="empty" id="lEmpty">暂无数据</td></tr></table></div>
+</div>
+
+<!-- 会员详情 -->
+<div class="mask" id="mask"></div>
+<div class="dlg" id="dlg">
+  <div class="dh">币种: <b id="hCur"></b><span class="sp">|</span>会员账号: <b class="mono" id="hAcc" style="font-size:13px"></b><span class="cp">❐</span><span class="sp">|</span>会员ID: <b id="hId"></b><span class="cp">❐</span><span class="x" onclick="closeDlg()">×</span></div>
+  <div class="dtabs" id="dtabs"></div>
+  <div class="dbody" id="dbody"></div>
+  <div class="dft"><button class="btn" onclick="closeDlg()">关闭</button></div>
+</div>
+
+<div class="tip" id="tip"></div><div class="toast" id="toast"></div>
+
+<div class="nbtn" onclick="tgl()">需求注释</div>
+<div class="notes" id="notes">
+  <div class="nh">需求注释<b onclick="tgl()">×</b></div>
+  <div class="nb">
+    <h5>演示场景（切换后重新打开会员详情）</h5>
+    <label><input type="radio" name="s" checked onclick="openDlg('10001251')"> 有同设备会员（qa5070897e193f）</label>
+    <label><input type="radio" name="s" onclick="openDlg('10001250')"> 同设备人数为 0（qa5070f921b1cb）</label>
+    <label><input type="radio" name="s" onclick="openDlg('10001247')"> 无设备信息（ethan12031，后台添加）</label>
+    <label style="margin-top:8px"><input type="checkbox" checked onchange="document.body.classList.toggle('marks',this.checked)"> 显示本次改动标注（红色虚线 + 编号）</label>
+
+    <h5>本次改动（仅「注册设备号」「最后登录设备号」两行）</h5>
+    <table>
+      <tr><th style="width:120px">入口</th><th>现状</th><th>改为</th></tr>
+      <tr><td>① 注册设备号（点设备号）</td><td>跳账号同关联</td><td><b>所有会员</b>，搜索类型「注册设备号」+ 设备号，自动搜索</td></tr>
+      <tr><td>② 注册设备号-更多关联</td><td>账号同关联（同注册设备）</td><td>不变</td></tr>
+      <tr><td>③ 注册设备号-批量处理</td><td>账号同关联（同注册设备）</td><td>不变</td></tr>
+      <tr><td>④ 最后登录设备号（点设备号）</td><td>跳账号同关联</td><td><b>所有会员</b>，搜索类型「最后登录设备号」+ 设备号，自动搜索</td></tr>
+      <tr><td>⑤ 最后登录设备号-更多记录</td><td>跳账号同关联</td><td><b>会员日志</b>，搜索类型「设备号」+ 设备号，近 90 天，自动搜索</td></tr>
+      <tr><td>⑥ 最后登录设备号-批量处理</td><td>账号同关联（同登录设备）</td><td>不变</td></tr>
+    </table>
+    <h5>跳转所有会员（①④）</h5>
+    关闭会员详情，回到「所有会员」页签；币种=全部币种，起止日期清空、日/周/月不选中，搜索条件清空，其余为默认；搜索类型和搜索内容按上表带入后自动搜索。原有筛选条件被替换。结果包含会员本人及所有账号状态的会员。
+    <h5>跳转会员日志（⑤）</h5>
+    关闭会员详情，打开（或切换到）「会员」→「会员日志」页签；时间为近 90 天（2026-09-06 00:00:00 ~ 2026-12-04 23:59:59），日/周/月不选中；搜索类型=设备号，搜索内容=最后登录设备号；操作项、操作入口、操作结果为全部；自动搜索，展示所有会员在该设备上的日志。
+    <h5>不可点 / 置灰</h5>
+    设备号为空：显示「--」，后面不展示同设备人数；更多关联、更多记录、批量处理置灰。<br>
+    同设备人数为 0：批量处理置灰（现有逻辑）；设备号、更多关联、更多记录可点。
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DR='62f1f8b4-27ea-4e1b-a9da-44fdc5b6a0b9', DL='a93c07e2-5b1f-4d6a-8e24-0f7c31d9b5e8';
+const M=[
+ {id:'10001251',acc:'qa5070897e193f',st:'正常',cur:'CNY',inv:'ethan111502',invId:'10001024',top:'ethan111501',topId:'10001023',reg:'2026-12-03 17:53:45',src:'UG3098渠道1117',rway:'账号注册',ver:'无验证',lway:'账号登录',os:'Windows',lip:'52.195.191.16',area:'日本/東京都-東京都',lt:'2026-12-03 17:53:45',rd:DR,rb:'Chrome 158',ld:DL,lb:'Chrome 158'},
+ {id:'10001250',acc:'qa5070f921b1cb',st:'正常',cur:'CNY',inv:'qa5070phf0nx',invId:'10001224',top:'qa5070phf0nx',topId:'10001224',reg:'2026-12-03 17:51:31',src:'UG3098渠道1117',rway:'账号注册',ver:'无验证',lway:'账号登录',os:'Android',lip:'52.195.191.16',area:'日本/東京都-東京都',lt:'2026-12-03 17:51:40',rd:'7d10b2c6-3e98-4f05-a1b7-52c4e8f09d13',rb:'Chrome 142',ld:'7d10b2c6-3e98-4f05-a1b7-52c4e8f09d13',lb:'Chrome 142'},
+ {id:'10001249',acc:'qa5070b62754eb',st:'正常',cur:'CNY',inv:'ethan111502',invId:'10001024',top:'ethan111501',topId:'10001023',reg:'2026-12-03 17:51:05',src:'UG3098渠道1117',rway:'账号注册',ver:'无验证',lway:'账号登录',os:'Windows',lip:'52.195.191.16',area:'日本/東京都-東京都',lt:'2026-12-03 18:20:11',rd:DR,rb:'Chrome 158',ld:'c4e1a7f0-92b3-4d58-b6e2-1f08d3a7c945',lb:'Chrome 158'},
+ {id:'10001248',acc:'qa5070e94f9b76',st:'禁止领取优惠',cur:'CNY',inv:'qa5070phf0nx',invId:'10001224',top:'qa5070phf0nx',topId:'10001224',reg:'2026-12-03 17:50:50',src:'UG3098渠道1117',rway:'账号注册',ver:'无验证',lway:'账号登录',os:'Windows',lip:'52.195.191.16',area:'日本/東京都-東京都',lt:'2026-12-03 17:52:02',rd:DR,rb:'Chrome 158',ld:'e2b8d4c1-07a6-4f39-9d15-6c3a0b7e1f82',lb:'Chrome 158'},
+ {id:'10001246',acc:'ykta7598',st:'正常',cur:'USDT',inv:'--',invId:'',top:'--',topId:'',reg:'2026-12-02 18:14:13',src:'官网',rway:'手机注册',ver:'短信验证',lway:'手机登录',os:'Windows',lip:'52.195.191.16',area:'日本/東京都-東京都',lt:'2026-12-04 09:12:40',rd:DR,rb:'Chrome 158',ld:DL,lb:'Chrome 158'},
+ {id:'10001245',acc:'ethan1202qx',st:'冻结',cur:'CNY',inv:'--',invId:'',top:'--',topId:'',reg:'2026-12-02 15:51:57',src:'官网',rway:'账号注册',ver:'无验证',lway:'账号登录',os:'iOS',lip:'52.195.191.16',area:'日本/東京都-東京都',lt:'2026-12-04 08:40:03',rd:'5f3a9c1e-6b24-4d07-8e91-b2c05d7a3f16',rb:'Safari 17',ld:DL,lb:'Chrome 158'},
+ {id:'10001244',acc:'ethan1202wz',st:'正常',cur:'CNY',inv:'--',invId:'',top:'--',topId:'',reg:'2026-12-02 16:22:12',src:'官网',rway:'账号注册',ver:'无验证',lway:'账号登录',os:'Android',lip:'52.195.191.16',area:'日本/東京都-東京都',lt:'2026-12-04 10:01:27',rd:'9b6e2d40-1c7f-4a83-b5d9-e04a2c8f7b31',rb:'Chrome 142',ld:DL,lb:'Chrome 158'},
+ {id:'10001247',acc:'ethan12031',st:'正常',cur:'CNY',inv:'--',invId:'',top:'--',topId:'',reg:'2026-12-03 14:45:53',src:'后台添加',rway:'账号注册',ver:'无验证',lway:'--',os:'--',lip:'--',area:'',lt:'--',rd:'',rb:'',ld:'',lb:''},
+];
+const byId=id=>M.find(m=>m.id===id);
+let cur=null,tab='会员概览',page='all';
+
+/* tip & toast */
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]'),tp=$('tip');if(t){tp.textContent=t.dataset.tip;tp.style.display='block';const r=t.getBoundingClientRect();tp.style.left=Math.min(r.left,innerWidth-340)+'px';tp.style.top=r.bottom+6+'px'}else tp.style.display='none'});
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)}
+function tgl(){$('notes').classList.toggle('open')}
+function flash(ids){ids.forEach(i=>$(i).classList.add('filled'));setTimeout(()=>ids.forEach(i=>$(i).classList.remove('filled')),2500)}
+
+/* module tabs */
+let openTabs=['仪表盘','所有会员'];
+function renderMTabs(){$('mtabs').innerHTML=openTabs.map(t=>`<span class="mtab ${((t==='所有会员'&&page==='all')||(t==='会员日志'&&page==='log'))?'on':''}" onclick="goPage('${t}')">${t} ⊗</span>`).join('')+'<span class="r"><span>↻ 刷新</span><span>批量关闭 ▾</span><span>⛶</span></span>';
+ $('crumb').textContent='会员 / '+(page==='log'?'会员日志':'所有会员')}
+function goPage(t){if(t==='仪表盘')return;page=t==='会员日志'?'log':'all';$('pgAll').style.display=page==='all'?'':'none';$('pgLog').style.display=page==='log'?'':'none';renderMTabs()}
+
+/* 所有会员 */
+let rows=M.slice();
+function stTag(s){return `<span class="tag ${s==='正常'?'ok':s==='冻结'?'bad':'warn'}">${s}</span>`}
+function renderAll(){
+ let h='<table><tr><th><input type="checkbox"></th><th>会员ID</th><th>会员账号(层级)</th><th>账号状态</th><th>账号类型(会员级别)</th><th>姓名</th><th>邀请人(ID)</th><th>顶层代理(ID)</th><th>上级代理(ID)</th><th>币种</th><th>总余额(含利息宝)</th><th>总充值金额<br>(充值次数)</th><th>总提现金额<br>(提现次数)</th><th>总充提差额<br>(首充金额)</th><th>注册方式<br>(验证方式)</th><th>注册时间<br>(来源)</th><th>登录方式</th><th>注册设备系统</th><th>最后登录IP/地区<br>最后登录时间</th><th>操作</th></tr>';
+ if(!rows.length)h+='<tr><td colspan="20" class="empty">暂无数据</td></tr>';
+ rows.forEach(m=>{const ag=m.invId?`<span class="lk">${m.inv}</span><div class="sub lk">(${m.invId})</div>`:'--';const tp=m.topId?`<span class="lk">${m.top}</span><div class="sub lk">(${m.topId})</div>`:'--';
+  h+=`<tr><td><input type="checkbox"></td><td><span class="v0">V0</span><br><span class="lk">${m.id}</span> <span class="sub">❐</span></td><td><span class="lk">${m.acc}</span> <span class="sub">❐</span><div class="sub">(默认层级)</div></td><td>${stTag(m.st)}</td><td>正式账号<div class="sub">(VIP0)</div></td><td>--</td><td>${ag}</td><td>${tp}</td><td>${ag}</td><td>${m.cur}</td><td>0.00</td><td>0.00(0)</td><td>0.00(0)</td><td>0.00<div class="sub">0.00</div></td><td>${m.rway}<div class="sub">(${m.ver})</div></td><td>${m.reg}<div class="sub">(${m.src})</div></td><td>${m.lway}</td><td>${m.os}</td><td>${m.lip}${m.area?'<div class="sub">'+m.area+'</div>':''}<div class="sub">${m.lt}</div></td><td><span class="lk" onclick="openDlg('${m.id}')">详情</span></td></tr>`});
+ $('aTable').innerHTML=h+'</table>';$('aTotal').textContent=`共 ${rows.length} 条`;
+}
+function searchAll(){const t=$('aType').value,v=$('aVal').value.trim(),c=$('aCur').value;
+ rows=M.filter(m=>{if(c==='人民币'&&m.cur!=='CNY')return false;if(c==='USDT'&&m.cur!=='USDT')return false;if(!v)return true;
+  return ({精准会员账号:m.acc===v,会员ID:m.id===v,注册设备号:m.rd===v,最后登录设备号:m.ld===v})[t]??true});
+ $('aTable').innerHTML='<div class="empty" style="text-align:center">加载中…</div>';setTimeout(renderAll,350)}
+function resetAll(){$('aCur').value='全部币种';$('aType').value='精准会员账号';$('aVal').value='';$('aCond').value='';searchAll()}
+function jumpAll(kind){
+ const dev=kind==='reg'?cur.rd:cur.ld;closeDlg();goPage('所有会员');
+ $('aCur').value='全部币种';$('aDim').value='注册时间';$('aStart').value='';$('aEnd').value='';$('aCond').value='';
+ document.querySelectorAll('#aSeg span').forEach(s=>s.classList.remove('on'));
+ $('aType').value=kind==='reg'?'注册设备号':'最后登录设备号';$('aVal').value=dev;
+ flash(['aCur','aType','aVal']);searchAll();
+}
+
+/* 会员日志 */
+function jumpLog(){
+ const dev=cur.ld;closeDlg();if(!openTabs.includes('会员日志'))openTabs.push('会员日志');goPage('会员日志');
+ document.querySelectorAll('#lSeg span').forEach(s=>s.classList.remove('on'));
+ $('lStart').value='2026-09-06 00:00:00';$('lEnd').value='2026-12-04 23:59:59';$('lType').value='设备号';$('lVal').value=dev;
+ flash(['lStart','lEnd','lType','lVal']);$('lEmpty').textContent='加载中…';setTimeout(()=>$('lEmpty').textContent='（按设备号查询的会员日志结果，沿用会员日志现有列表）',400);
+}
+function resetLog(){document.querySelectorAll('#lSeg span').forEach((s,i)=>s.classList.toggle('on',i===0));$('lStart').value='2026-12-04 00:00:00';$('lEnd').value='2026-12-04 23:59:59';$('lType').value='会员ID';$('lVal').value='';$('lEmpty').textContent='暂无数据'}
+
+/* 会员详情 */
+const TABS=['会员概览','联系方式(需安全码解密)','个人资料','提现账号','账户交易','投注统计','会员消息','会员日志','登录设备','账号同关联'];
+function openDlg(id){cur=byId(id);tab='会员概览';$('hCur').textContent=cur.cur;$('hAcc').textContent=cur.acc;$('hId').textContent=cur.id;$('mask').classList.add('show');$('dlg').classList.add('show');renderDlg()}
+function closeDlg(){$('mask').classList.remove('show');$('dlg').classList.remove('show')}
+function setTab(t,preset){tab=t;renderDlg(preset)}
+function renderDlg(preset){
+ $('dtabs').innerHTML=TABS.map(t=>`<div class="dtab ${t===tab?'on':''}" onclick="setTab('${t}')">${t}</div>`).join('');
+ $('dbody').innerHTML=tab==='会员概览'?overview():`<div class="ph">${tab}</div>`;
+ $('dbody').scrollTop=0;
+ if(preset)toast(preset);
+}
+const R=(l,v,a='',q='')=>`<div class="ovr"><div class="ovl">${l}${q?`<span class="q" data-tip="${q}">?</span>`:''}</div><div class="ovv"><div>${v}</div><div class="acts">${a}</div></div></div>`;
+const A=(t,dis,fn,mk)=>`<span class="${dis?'dis':''} ${mk?'new':''}" ${fn&&!dis?`onclick="${fn}"`:''}>${t}${mk?`<i class="mk">${mk}</i>`:''}</span>`;
+const sameReg=m=>m.rd?M.filter(x=>x.rd===m.rd&&x.id!==m.id&&x.st===m.st).length:0;
+const sameLog=m=>m.ld?M.filter(x=>x.ld===m.ld&&x.id!==m.id&&x.st===m.st).length:0;
+const QT='统计与当前会员账号状态相同、且该项 IP 或设备号相同的其他会员';
+function devRow(kind){
+ const m=cur,reg=kind==='reg',dev=reg?m.rd:m.ld,br=reg?m.rb:m.lb,n=reg?sameReg(m):sameLog(m);
+ const label=reg?'注册设备号':'最后登录设备号';
+ if(!dev){
+   return R(label,'--',reg?A('更多关联',1)+A('批量处理',1):A('更多记录',1)+A('批量处理',1));
+ }
+ const v=`<span class="olink mono new" onclick="jumpAll('${kind}')" data-tip="${reg?'查看用该设备注册的全部会员':'查看最后登录设备为该设备的全部会员'}">${dev}<i class="mk">${reg?1:4}</i></span><span class="sub">(设备号)</span><span class="sub">(${br})</span>
+   <div class="cnt"><span>${reg?'同注册设备人数':'同登录设备数'}(<span class="${n?'red':''}">${n}</span>)</span><span class="q" data-tip="${QT}">?</span></div>`;
+ const a=reg
+   ? A('更多关联',0,`setTab('账号同关联','已带入：关联类型=同注册设备')`,2)+A('批量处理',!n,`setTab('账号同关联','已带入：关联类型=同注册设备')`,3)
+   : A('更多记录',0,`jumpLog()`,5)+A('批量处理',!n,`setTab('账号同关联','已带入：关联类型=同登录设备')`,6);
+ return R(label,v,a);
+}
+function overview(){
+ const m=cur,ipOk=m.lip!=='--';
+ return R('账号状态',`${stTag(m.st)}　<span class="sub">（状态备注:）</span>`,A('修改状态'))
+ +R('账号类型','正式账号')
+ +R('自我禁止状态','正常',A('恢复正常',1))
+ +R('邀请人',m.invId?`<span class="lk">${m.inv}</span><br><span class="lk">(${m.invId})</span>`:'--')
+ +R('上级代理',m.invId?`${m.inv} (ID: ${m.invId})`:'--',A('修改'),'会员当前归属的代理，佣金按此归属计算')
+ +R('代理佣金','累计佣金：<span class="lk">0.00</span>','','累计已发放到账的代理佣金')
+ +R('真实姓名','--<span class="sub">近6天同姓名(0)</span>',A('批量处理',1))
+ +R('会员币种',m.cur)
+ +R('总余额(含利息宝)','<b class="lk">0.00</b> （余额钱包0.00 + 利息宝<span class="lk">0.00</span>）')
+ +R('账户余额','<b class="lk">0.00</b> （可用0.00+冻结0.00）',['刷新','人工拉回','账变记录','手动加款','手动扣除','手动加扣款审核'].map(t=>A(t)).join(''))
+ +R('资金修正(人工)','累计加款0.00　累计扣除0.00')
+ +R('累计充值','<span class="lk">0.00</span> (0次) 今日充值 0.00　历史最大单笔充值 0.00<br>首次充值时间 --　 最后充值时间 --',A('充值记录'))
+ +R('累计提现','<span class="lk">0.00</span> (0次) 今日提现 0.00　历史最大单笔提现 0.00<br>最后提现时间 --',A('提现记录')+A('实时稽核'))
+ +R('充提差额','<span class="lk">0.00</span>')
+ +R('今日投注','<span class="lk">0.00</span>(有效投注 0.00)　(总有效投注 0.00)',A('投注记录'))
+ +R('今日输赢','(输赢金额 <span class="lk">0.00</span>)　(总输赢金额 0.00)　(总杀率0%)',A('投注统计'))
+ +R('奖励钱包','<span class="lk">0.00</span>',A('刷新'))
+ +R('活动优惠','总优惠:0.00　活动奖励:0.00　任务奖励:0.00　累计返水:0.00　充值优惠:0.00　放弃奖励:0.00　幸运转盘:0.00　VIP奖励:0.00',A('刷新'))
+ +R('返水设置','VIP返水',A('修改'))
+ +R('VIP等级','<span class="lk">VIP0</span> (已领取:0.00) 距离VIP1 充值还差:0.00 打码还差:50.00',A('刷新VIP等级'))
+ +R('VIP等级','<span class="lk">VIP0</span>',A('修改VIP等级'))
+ +R('会员标签','--',A('修改标签'))
+ +R('会员层级','默认层级',A('修改层级'))
+ +R('登录密码','****** <span class="lk">同登录密码人数(0)</span>',A('修改登录密码')+A('批量处理',1))
+ +R('提现密码','-- <span class="lk">同提现密码人数(0)</span>',A('重置提现密码')+A('批量处理',1))
+ +R('提现账号','<span class="lk">0</span> 个 <span class="lk">同提现账号(0)</span>',A('批量处理',1))
+ +R('注册IP',ipOk?`<span class="olink">${m.lip}</span><span class="sub">(${m.area})</span> 注册时间 ${m.reg} <span class="sub">(已注册0天)</span><div class="cnt"><span>同IP人数(<span class="red">8</span>)</span><span class="q" data-tip="${QT}">?</span></div>`:'--',A('更多关联',!ipOk)+A('批量处理',!ipOk))
+ +R('注册域名',ipOk?'<span class="lk">member-xgcash-next.26khyhhug.com</span>　<span class="sub">（注册地址:https://member-xgcash-next.26khyhhug.com/?cid=12&languageCode=zh-CN&tab=register）</span>':'--')
+ +devRow('reg')
+ +R('注册浏览器指纹','--')
+ +R('注册来源',m.src)
+ +R('最后登录IP',ipOk?`<span class="olink">${m.lip}</span><span class="sub">(${m.area})</span> 登录时间:${m.lt}<div class="cnt"><span>同IP登录人数(<span class="red">13</span>)</span><span class="q" data-tip="${QT}">?</span></div>`:'--',A('更多记录',!ipOk)+A('批量处理',!ipOk))
+ +R('最后登录域名',ipOk?'<span class="lk">member-xgcash-next.26khyhhug.com</span>':'--')
+ +devRow('login')
+ +R('最后登录指纹',ipOk?'webfp-v1-46b95b151f2abbcdeb23d389c51ef48a':'--')
+ +R('第三方绑定账号','--')
+ +R('注册方式',m.rway)+R('登录方式',m.lway)+R('验证方式',m.ver)
+ +R('会员备注','--',A('修改'));
+}
+
+renderMTabs();renderAll();openDlg('10001251');
+setTimeout(()=>{const e=[...document.querySelectorAll('.ovr')].find(r=>r.innerText.startsWith('注册设备号'));e&&e.scrollIntoView({block:'center'})},50);
+</script>
+</body>
+</html>
