@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>手机验证码登录 — 交互原型（UG）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:12px;color:#303133;background:#e9ecf1}
+a{color:#1f6dff;text-decoration:none;cursor:pointer}
+/* ===== 原型外壳 ===== */
+.proto-bar{position:sticky;top:0;z-index:50;height:46px;background:#1f2937;color:#fff;display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px}
+.proto-bar b{font-size:14px;margin-right:8px}
+.proto-bar .vbtn{background:#374151;color:#e5e7eb;border:0;border-radius:4px;padding:6px 14px;cursor:pointer;font-size:13px}
+.proto-bar .vbtn.on{background:#1f6dff;color:#fff}
+.proto-bar .sim{margin-left:auto;display:flex;gap:14px;align-items:center;color:#cbd5e1}
+.proto-bar .sim label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.view{display:none}.view.on{display:block}
+.newtag{display:inline-block;background:#fff3e0;color:#e67e22;border:1px solid #f5c48a;border-radius:3px;font-size:10px;line-height:14px;padding:0 4px;margin-left:6px;vertical-align:middle}
+/* ===== 后台 ===== */
+.adm{background:#fff;height:calc(100vh - 46px);display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:42px;background:#0f63d6;color:#fff;display:flex;align-items:center;padding:0 16px}
+.logo{background:#fff;color:#0f63d6;font-weight:700;font-size:11px;padding:3px 8px;border-radius:2px}
+.brand{font-weight:700;margin:0 40px 0 10px;font-size:13px}
+.menu{display:flex;height:42px}
+.menu div{width:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;opacity:.95}
+.menu div i{font-style:normal;font-size:13px}
+.menu div.on{background:#3b82f6}
+.tb-right{margin-left:auto;display:flex;gap:14px;align-items:center}
+.tz{border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:2px 10px;font-size:11px}
+.tagsbar{height:38px;border-bottom:1px solid #e8eaec;display:flex;align-items:center;padding:0 16px;gap:6px}
+.tagsbar span{border:1px solid #dcdfe6;padding:3px 8px;font-size:11px;border-radius:2px;color:#606266}
+.tagsbar span.on{border-color:#1f6dff;color:#1f6dff}
+.tagsbar .r{margin-left:auto;display:flex;gap:16px;color:#303133;font-weight:600;border:0}
+.crumb{padding:12px 22px;color:#606266}.crumb em{font-style:normal;color:#1f6dff}
+.ptabs{display:flex;gap:28px;margin:0 22px;border-bottom:1px solid #e4e7ed;font-size:13px}
+.ptabs div{padding:10px 0;color:#303133}
+.ptabs div.on{color:#1f6dff;border-bottom:2px solid #1f6dff}
+.ptabs .help{margin-left:auto;color:#1f6dff}
+.cfgwrap{display:flex;padding:12px 0 0 22px;flex:1;min-height:0}
+.side{width:200px;flex:none;margin-right:36px;overflow:hidden}
+.side div{padding:10px 12px;font-size:13px;border-radius:3px;cursor:pointer;color:#303133}
+.side div.on{background:#1f6dff;color:#fff}
+.groups{flex:1;min-width:0;overflow-y:auto;padding-right:22px;padding-bottom:40px;position:relative}
+.grp{border:1px solid #ebeef5;margin-bottom:20px;scroll-margin-top:0}
+.grp-h{background:#f5f7fa;height:36px;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:13px;cursor:pointer}
+.grp-h .arr{margin-right:6px;font-weight:400;color:#606266;display:inline-block;transition:.2s}
+.grp.closed .arr{transform:rotate(180deg)}
+.grp.closed .grp-b{display:none}
+.grp-h .ops{margin-left:auto;display:flex;gap:8px}
+.btn{height:22px;padding:0 12px;border-radius:3px;border:1px solid #dcdfe6;background:#fff;color:#606266;font-size:11px;cursor:pointer}
+.btn.pri{background:#409eff;border-color:#409eff;color:#fff}
+.btn.pri:hover{background:#1f6dff}
+.grp-b{padding:18px 16px 22px}
+.row{display:flex;align-items:flex-start;margin-bottom:18px;min-height:20px}
+.row:last-child{margin-bottom:0}
+.lab{width:220px;flex:none;text-align:right;padding-right:12px;color:#606266;line-height:20px}
+.val{flex:1;line-height:20px;color:#606266;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}
+.ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.ck > i:first-child{width:13px;height:13px;border:1px solid #dcdfe6;border-radius:2px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;color:#fff}
+.ck.on > i:first-child{background:#409eff;border-color:#409eff}
+.ck.on > i:first-child::after{content:"✓"}
+.ck.on{color:#409eff}
+.rd{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.rd > i:first-child{width:13px;height:13px;border:1px solid #dcdfe6;border-radius:50%;background:#fff;display:inline-block;position:relative}
+.rd.on > i:first-child{border-color:#409eff;background:#409eff}
+.rd.on > i:first-child::after{content:"";position:absolute;width:5px;height:5px;background:#fff;border-radius:50%;left:3px;top:3px}
+.rd.on{color:#409eff}
+.ro .ck,.ro .rd,.dis{cursor:not-allowed!important;color:#c0c4cc!important}
+.ro .ck.on > i:first-child,.ro .rd.on > i:first-child,.dis.on > i:first-child{background:#edf2fc!important;border-color:#dcdfe6!important}
+.ro .ck.on > i:first-child::after{color:#c0c4cc}
+.ro .rd.on > i:first-child::after{background:#c0c4cc}
+.sel{height:28px;border:1px solid #dcdfe6;border-radius:3px;width:100%;padding:0 10px;font-size:12px;color:#606266;background:#fff}
+.ro .sel,.sel:disabled{background:#f5f7fa;color:#c0c4cc}
+.sw{width:36px;height:18px;border-radius:9px;background:#dcdfe6;position:relative;display:inline-block}
+.sw::after{content:"";position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px}
+.sw.on{background:#a0cfff}.sw.on::after{left:20px}
+.q{display:inline-flex;width:13px;height:13px;border-radius:50%;background:#c0c4cc;color:#fff;font-size:10px;align-items:center;justify-content:center;cursor:help;position:relative;margin-left:4px;vertical-align:-1px;font-style:normal}
+.q:hover .tip{display:block}
+.tip{display:none;position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:300px;background:#303133;color:#fff;padding:8px 10px;border-radius:4px;font-size:12px;line-height:18px;text-align:left;z-index:20;font-weight:400}
+.subcard{border:1px solid #e4e7ed;border-radius:4px;margin:-4px 0 18px 220px;}
+.subcard .sh{padding:9px 14px;border-bottom:1px solid #ebeef5;color:#303133;font-size:13px}
+.subcard .sb{padding:14px 14px 4px}
+.subcard .row .lab{width:170px}
+.divline{height:1px;background:#ebeef5;margin:0 0 14px}
+.oldtag{display:inline-block;background:#f4f4f5;color:#909399;border:1px solid #e9e9eb;border-radius:3px;font-size:10px;line-height:14px;padding:0 4px;margin-left:4px;vertical-align:middle}
+.num{display:inline-flex;border:1px solid #dcdfe6;border-radius:3px;height:28px;width:106px;background:#fff}
+.num input{flex:1;border:0;outline:0;text-align:center;font-size:12px;color:#606266;min-width:0;background:transparent}
+.num .stp{display:flex;flex-direction:column;border-left:1px solid #dcdfe6;width:24px}
+.num .stp b{flex:1;display:flex;align-items:center;justify-content:center;font-size:9px;color:#909399;cursor:pointer;font-weight:400;line-height:1}
+.num .stp b+b{border-top:1px solid #dcdfe6}
+.numdis{background:#f5f7fa}.numdis input{color:#c0c4cc}.numdis .stp b{cursor:not-allowed;color:#c0c4cc}
+.err{color:#f56c6c;font-size:12px;margin-top:4px;width:100%}
+.distip{position:relative}
+.distip:hover .tip{display:block}
+.link{color:#409eff}
+/* ===== 前台 ===== */
+.fwrap{display:flex;gap:28px;justify-content:center;padding:24px 20px 60px;align-items:flex-start}
+.phone{width:440px;height:956px;background:#1f222b;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 6px 30px rgba(0,0,0,.25);color:#fff;font-size:14px;flex:none}
+.phone::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(135deg,#2b2e37 0 30%,#262932 30% 60%,#2b2e37 60%);opacity:.8}
+.ph-in{position:relative;padding:0 20px}
+.back{height:44px;display:flex;align-items:center;font-size:22px;color:#cfd2d8;padding-left:2px}
+.mtabs{display:flex;margin-top:40px;border-bottom:1px solid #353944}
+.mtabs div{flex:1;text-align:center;padding:10px 0 12px;font-size:15px;cursor:pointer;color:#e5e7eb;font-weight:600}
+.mtabs div.on{color:#f0c05a;position:relative}
+.mtabs div.on::after{content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:84px;height:3px;background:#f0c05a;border-radius:2px}
+.lmode{display:flex;justify-content:space-between;margin:18px 0 14px;padding:0 4px}
+.lmode div{display:flex;align-items:center;gap:7px;font-size:14px;color:#fff;cursor:pointer;font-weight:600}
+.lmode .ic{width:20px;height:20px;border-radius:50%;background:#6b6f7a;display:flex;align-items:center;justify-content:center;font-size:9px;color:#1f222b;font-weight:700}
+.lmode div.on{color:#f0c05a}.lmode div.on .ic{background:#f0c05a}
+.flab{font-size:13px;font-weight:700;color:#fff;margin:18px 0 6px}
+.lmode + .flab{margin-top:0}
+.inp{height:40px;border:1px solid #4b505c;border-radius:6px;background:#1b1e26;display:flex;align-items:center;padding:0 14px;gap:10px;margin-bottom:6px}
+.inp.bad{border-color:#e5484d}
+.inp .i{color:#7c8190;font-size:14px;width:16px;text-align:center}
+.inp input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:14px;min-width:0}
+.inp input::placeholder{color:#8a8f9c}
+.inp .star{color:#e5484d;margin-right:-6px}
+.inp .eye{color:#5d6270;cursor:pointer}
+.getcode{background:#3a3e49;color:#d7dae0;border:0;border-radius:4px;height:28px;padding:0 10px;font-size:12px;cursor:pointer;white-space:nowrap;margin-right:-8px}
+.getcode:disabled{color:#8a8f9c;cursor:default}
+.ferr{color:#ff5b5b;font-size:12px;margin:0 0 8px 2px;display:flex;align-items:center;gap:4px;min-height:0}
+.ferr:empty{display:none}
+.ferr::before{content:"!";width:14px;height:14px;border-radius:50%;background:#e5484d;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.remember{display:flex;align-items:center;justify-content:space-between;margin:16px 0 18px;font-size:13px;color:#c9ccd3}
+.remember .cb{display:flex;align-items:center;gap:8px;cursor:pointer}
+.remember .cb i{width:18px;height:18px;border-radius:3px;background:#22b14c;display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:12px}
+.remember .cb.off i{background:transparent;border:1px solid #6b6f7a}
+.remember .cb.off i::after{content:""}
+.remember .cb i::after{content:"✓"}
+.remember a{color:#f0c05a;font-size:12px}
+.remember a span{color:#9aa0ac}
+.lbtn{width:100%;height:42px;border-radius:7px;border:0;background:#f0c05a;color:#8a5a12;font-size:15px;font-weight:600;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.blinks{display:flex;justify-content:space-around;margin-top:12px;font-size:13px}
+.blinks a{color:#f0c05a;font-weight:600}
+.toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:6px;font-size:13px;display:none;z-index:9;max-width:320px;text-align:center;line-height:20px}
+.placeholder-page{position:absolute;inset:0;background:#1f222b;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#9aa0ac;font-size:16px;z-index:8}
+.placeholder-page button{background:#3a3e49;color:#e5e7eb;border:0;border-radius:4px;padding:6px 16px;cursor:pointer}
+.notes{width:420px;background:#fff;border-radius:6px;padding:18px 20px;font-size:12.5px;line-height:20px;color:#374151;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.notes h3{font-size:14px;margin:4px 0 8px;color:#111827;border-left:3px solid #1f6dff;padding-left:8px}
+.notes h3:not(:first-child){margin-top:18px}
+.notes ol{padding-left:18px}.notes li{margin-bottom:6px}
+.notes table{width:100%;border-collapse:collapse;margin-top:4px}
+.notes td{border:1px solid #e5e7eb;padding:4px 8px;vertical-align:top}
+.notes td:first-child{background:#f4f6fa;width:120px;color:#6b7280}
+.notes code{background:#f3f4f6;padding:0 4px;border-radius:3px}
+.hint{background:#fff7dd;border:1px solid #f3dc94;color:#8a6100;border-radius:4px;padding:8px 10px;margin-top:6px}
+.amsg{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #e1f3d8;color:#67c23a;padding:10px 18px;border-radius:4px;font-size:13px;z-index:99;display:none;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <b>UG · 手机验证码登录（交互原型）</b>
+  <button class="vbtn on" data-v="adm">后台：会员-注册和验证-登录/注册配置</button>
+  <button class="vbtn" data-v="front">前台：H5 登录页</button>
+  <div class="sim">演示环境：
+    <label><input type="checkbox" id="simSms" checked> 短信配置有可用通道</label>
+    <label><input type="checkbox" id="simLimit"> 短信已达发送上限</label>
+  </div>
+</div>
+
+<!-- ================= 后台 ================= -->
+<div class="amsg" id="amsg"></div>
+<div class="view on" id="v-adm">
+ <div class="adm">
+  <div class="topbar">
+    <span class="logo">logo 500×100px</span><span class="brand">QA品牌回归</span>
+    <div class="menu">
+      <div><i>▦</i>仪表盘</div><div><i>▤</i>运营</div><div><i>◎</i>游戏</div><div class="on"><i>●</i>会员</div><div><i>⌂</i>代理</div><div><i>✦</i>优惠</div><div><i>¥</i>财务</div><div><i>▮</i>报表</div><div><i>◈</i>风控</div><div><i>⚙</i>系统</div>
+    </div>
+    <div class="tb-right"><span class="tz">◷ 时区：UTC+08:00</span><b>Tavin</b></div>
+  </div>
+  <div class="tagsbar"><span>仪表盘 ⊙</span><span>渠道管理 ⊙</span><span>所有会员 ⊙</span><span>佣金管理 ⊙</span><span class="on">注册和验证 ⊙</span><span class="r"><span style="border:0;padding:0;color:#303133">↻ 刷新</span><span style="border:0;padding:0;color:#303133">批量关闭 ▾</span></span></div>
+  <div class="crumb">会员 / <em>注册和验证</em></div>
+  <div class="ptabs"><div class="on">登录/注册配置</div><div>安全中心配置</div><div>短信配置</div><div>会员基本信息设置</div><div>防刷风控</div><div class="help">❓操作教程</div></div>
+
+  <div class="cfgwrap">
+   <div class="side" id="side">
+     <div data-g="g1">⚙ 公共配置</div>
+     <div data-g="g2">♙ 注册支持方式</div>
+     <div data-g="g3" class="on">🔒 登录支持方式</div>
+     <div data-g="g4">✎ 注册页其他输入框配置</div>
+     <div data-g="g5">▤ 注册成功弹窗配置</div>
+     <div data-g="g6">▥ 用户协议配置</div>
+   </div>
+   <div class="groups">
+     <!-- 公共配置 -->
+     <div class="grp" id="g1">
+       <div class="grp-h"><span class="arr">︿</span>公共配置<div class="ops"><button class="btn pri">修改</button></div></div>
+       <div class="grp-b ro">
+         <div class="row"><div class="lab">打开H5是否展示登录/注册弹窗</div><div class="val"><span class="sw"></span></div></div>
+         <div class="row"><div class="lab">登录/注册页面快捷入口</div><div class="val"><span class="ck on"><i></i>联系客服</span></div></div>
+       </div>
+     </div>
+     <!-- 注册支持方式 -->
+     <div class="grp" id="g2">
+       <div class="grp-h"><span class="arr">︿</span>注册支持方式<div class="ops"><button class="btn pri">修改</button></div></div>
+       <div class="grp-b ro">
+         <div class="row"><div class="lab">支持方式</div><div class="val"><span style="display:inline-flex;align-items:center"><span class="ck on"><i></i>手机号码&nbsp;</span><span class="link" style="cursor:pointer" onclick="event.stopPropagation();goSms()">(短信配置)</span></span><span class="ck on"><i></i>会员账号</span></div></div>
+         <div class="row"><div class="lab">默认注册方式</div><div class="val"><select class="sel" disabled><option>会员账号</option></select></div></div>
+         <div class="row"><div class="lab">手机注册是否强制验证</div><div class="val"><span class="rd on"><i></i>不强制（新号码免验证）</span><span class="rd"><i></i>必须通过短信验证</span></div></div>
+         <div class="row"><div class="lab">手机注册第二步设置账号弹窗</div><div class="val"><span class="rd on"><i></i>开启（注册后弹窗设置会员账号）</span><span class="rd"><i></i>关闭</span></div></div>
+       </div>
+     </div>
+     <!-- 登录支持方式 -->
+     <div class="grp" id="g3">
+       <div class="grp-h"><span class="arr">︿</span>登录支持方式<div class="ops" id="g3ops"></div></div>
+       <div class="grp-b" id="g3body"></div>
+     </div>
+     <!-- 注册页其他输入框配置 -->
+     <div class="grp" id="g4">
+       <div class="grp-h"><span class="arr">︿</span>注册页其他输入框配置<div class="ops"><button class="btn pri">修改</button></div></div>
+       <div class="grp-b ro">
+         <div class="row"><div class="lab">是否展示昵称输入框</div><div class="val"><span class="sw on"></span></div></div>
+         <div class="row"><div class="lab">是否展示邀请码输入框</div><div class="val"><span class="sw on"></span></div></div>
+         <div class="row"><div class="lab">明文展示密码输入框(免二次确认)</div><div class="val"><span class="sw on"></span></div></div>
+         <div class="row"><div class="lab">是否展示真实姓名输入框</div><div class="val"><span class="sw"></span></div></div>
+         <div class="row"><div class="lab">会员账号注册必须包含英文字母</div><div class="val"><span class="sw"></span></div></div>
+       </div>
+     </div>
+     <div class="grp closed" id="g5"><div class="grp-h"><span class="arr">︿</span>注册成功弹窗配置<div class="ops"><button class="btn pri">修改</button></div></div><div class="grp-b"></div></div>
+     <div class="grp closed" id="g6"><div class="grp-h"><span class="arr">︿</span>用户协议配置<div class="ops"><button class="btn pri">修改</button></div></div><div class="grp-b"></div></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ================= 前台 ================= -->
+<div class="view" id="v-front">
+ <div class="fwrap">
+  <div class="phone" id="phone">
+   <div class="ph-in">
+     <div class="back">‹</div>
+     <div class="mtabs"><div id="tabReg">👤 注册</div><div class="on">⇥ 登录</div></div>
+     <div id="loginBox"></div>
+   </div>
+   <div class="toast" id="toast"></div>
+   <div class="placeholder-page" id="ph"><div id="phText">首页</div><button onclick="closePh()">返回登录页</button></div>
+  </div>
+
+  <div class="notes">
+    <h3>当前后台配置 → 前台效果</h3>
+    <table id="cfgTable"></table>
+    <div class="hint">在「后台」页签点「修改」调整配置并保存，切回本页即按新配置展示。顶部可模拟短信通道状态。</div>
+    <h3>演示数据</h3>
+    <ol>
+      <li>已注册手机号：<code>13800138000</code>、<code>13845151551</code>；其他 11 位 1 开头号码视为未注册。</li>
+      <li>短信验证码固定为 <code>123456</code>。</li>
+      <li>密码登录：任意账号 + 任意 6 位以上密码即可登录成功。</li>
+    </ol>
+    <h3>交互说明</h3>
+    <ol>
+      <li>登录方式切换「密码登录 / 验证码登录」与注册页「密码注册 / 验证码注册」同款样式；两种方式都可用时才展示切换。</li>
+      <li>手机号输入框不展示国家/地区区号，会员直接输入手机号。</li>
+      <li>获取验证码：先校验手机号非空、格式、是否已注册；通过后发送，按钮进入 60 秒倒计时「Ns后重新获取」。</li>
+      <li>同一验证码连续输错 5 次即失效，需重新获取。</li>
+      <li>两种方式之间切换时，已输入的手机号互相带入；验证码、密码不带入。</li>
+      <li>「记住账号」在验证码登录下记住手机号。</li>
+    </ol>
+  </div>
+ </div>
+</div>
+
+<script>
+/* ---------- 状态 ---------- */
+const cfg={acct:true,phone:true,phonePwd:true,phoneCode:true,defMethod:'phone',defInput:'code',strength:'normal',pwdLen:9,tLower:true,tUpper:true,tNum:true,tSym:true};
+const env={sms:true,limit:false};
+let editing=false,draft=null,saveErr='';
+const $=s=>document.querySelector(s);
+
+/* ---------- 视图切换 ---------- */
+document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.vbtn').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  if(b.dataset.v==='front'){resetFront();renderFront();}
+  window.scrollTo(0,0);
+});
+$('#simSms').onchange=e=>{env.sms=e.target.checked; if(!env.sms){ /* 通道不可用：自动取消短信验证码登录 */
+    if(cfg.phoneCode){cfg.phoneCode=false; if(!cfg.phonePwd) cfg.phonePwd=true;}
+    if(draft&&draft.phoneCode){draft.phoneCode=false;if(!draft.phonePwd)draft.phonePwd=true;}
+  } renderAdm(); resetFront(); renderFront();};
+$('#simLimit').onchange=e=>{env.limit=e.target.checked};
+
+/* ---------- 左侧锚点 / 分组折叠 ---------- */
+document.querySelectorAll('#side div').forEach(d=>d.onclick=()=>{
+  document.querySelectorAll('#side div').forEach(x=>x.classList.toggle('on',x===d));
+  const g=document.getElementById(d.dataset.g); g.classList.remove('closed');
+  spyLock=true; clearTimeout(spyT); spyT=setTimeout(()=>spyLock=false,700);
+  $('.groups').scrollTo({top:g.offsetTop-$('.groups').offsetTop,behavior:'smooth'});
+});
+/* 右侧滚动时，左侧菜单高亮当前分组（左侧菜单本身不滚动） */
+let spyLock=false,spyT=null;
+$('.groups').addEventListener('scroll',()=>{ if(spyLock)return;
+  const box=$('.groups'); let cur='g1';
+  document.querySelectorAll('.groups .grp').forEach(g=>{ if(g.offsetTop-box.offsetTop<=box.scrollTop+20) cur=g.id; });
+  if(box.scrollTop+box.clientHeight>=box.scrollHeight-2) cur=document.querySelectorAll('.groups .grp')[5].id;
+  document.querySelectorAll('#side div').forEach(x=>x.classList.toggle('on',x.dataset.g===cur));
+});
+document.querySelectorAll('.grp-h').forEach(h=>h.addEventListener('click',e=>{ if(e.target.tagName==='BUTTON'||e.target.closest('.ops'))return; h.parentElement.classList.toggle('closed');}));
+
+/* ---------- 后台：登录支持方式 ---------- */
+function q(t){return `<i class="q">?<span class="tip">${t}</span></i>`}
+function ck(on,label,act,dis,disTip){
+  const cls=`ck ${on?'on':''} ${dis?'dis':''}`;
+  const inner=`<span class="${cls}" ${(!dis&&act)?`onclick="${act}"`:''}><i></i>${label}</span>`;
+  return dis&&disTip?`<span class="distip">${inner}<span class="tip">${disTip}</span></span>`:inner;
+}
+function rd(on,label,act){return `<span class="rd ${on?'on':''}" ${act?`onclick="${act}"`:''}><i></i>${label}</span>`}
+
+function renderAdm(){
+  const c=editing?draft:cfg, E=editing;
+  $('#g3ops').innerHTML=E?`<button class="btn" onclick="cancelEdit()">取消</button><button class="btn pri" onclick="saveEdit()">保存</button>`:`<button class="btn pri" onclick="startEdit()">修改</button>`;
+  const body=$('#g3body'); body.classList.toggle('ro',!E);
+  const smsDis=!env.sms;
+  let h='';
+  h+=`<div class="row"><div class="lab">支持方式</div><div class="val">
+      <span style="display:inline-flex;align-items:center;gap:0">${ck(c.phone,'手机号码&nbsp;',E?"tg('phone')":'')}<span class="link" style="cursor:pointer" onclick="event.stopPropagation();goSms()">(短信配置)</span></span>
+      ${ck(c.acct,'会员账号',E?"tg('acct')":'')}
+    </div></div>`;
+  if(c.phone){
+    h+=`<div class="subcard"><div class="sh"><svg width="12" height="14" viewBox="0 0 12 16" style="vertical-align:-2px;margin-right:6px" fill="none" stroke="#606266" stroke-width="1.4"><rect x="1" y="1" width="10" height="14" rx="2"/><line x1="4.5" y1="12.5" x2="7.5" y2="12.5"/></svg>手机号码登录<span class="newtag">新增</span></div><div class="sb">
+      <div class="row"><div class="lab">手机支持的登录方式${q('会员使用手机号登录时可用的方式，至少勾选一种。<br>· 密码登录：输入手机号 + 登录密码登录<br>· 短信验证码登录：输入手机号 + 短信验证码登录，无需密码<br>需先在「短信配置」中有可用通道，才能勾选短信验证码登录。')}</div><div class="val">
+        ${ck(c.phonePwd,'密码登录',E?"tg('phonePwd')":'')}
+        ${ck(c.phoneCode,'短信验证码登录',E?"tg('phoneCode')":'',E&&smsDis,'请先完成「短信配置」后再开启此项')}
+      </div></div>`;
+    if(c.phonePwd&&c.phoneCode){
+      h+=`<div class="row"><div class="lab">手机号码登录默认输入框${q('两种方式都勾选时，会员打开登录页默认展示的输入方式，会员可自行切换。<br>默认登录方式为「会员账号」时，固定默认展示密码登录。')}</div><div class="val">
+        ${rd(c.defInput==='pwd','密码输入框',E?"setv('defInput','pwd')":'')}
+        ${rd(c.defInput==='code','短信验证码输入框',E?"setv('defInput','code')":'')}
+      </div></div>`;
+    }
+    h+=`</div></div>`;
+  }
+  const opts=[]; if(c.phone)opts.push(['phone','手机号码']); if(c.acct)opts.push(['acct','会员账号']);
+  h+=`<div class="row"><div class="lab">默认登录方式${q('会员打开登录页时默认使用的登录方式，只能从已勾选的支持方式中选择。')}</div><div class="val"><select class="sel" ${E?'':'disabled'} onchange="setv('defMethod',this.value)">${opts.map(o=>`<option value="${o[0]}" ${c.defMethod===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div></div>`;
+  h+=`<div class="row"><div class="lab">登录密码强度要求</div><div class="val" style="flex-direction:column;align-items:flex-start;gap:12px">
+      ${rd(c.strength==='strong','强安全密码(推荐)',E?"setv('strength','strong')":'')}
+      ${rd(c.strength==='normal','普通密码 '+q('6-16位,至少包含英文/数字/符号中的两种'),E?"setv('strength','normal')":'')}
+      ${rd(c.strength==='easy','简易密码(允许纯数字) '+q('6-16位,支持英文/数字/符号'),E?"setv('strength','easy')":'')}
+    </div></div>`;
+  if(c.strength==='strong'){
+    h+=`<div class="row"><div class="lab">密码长度≥</div><div class="val" style="gap:6px 18px">
+      <span class="num ${E?'':'numdis'}"><input type="text" value="${c.pwdLen}" ${E?'':'disabled'} oninput="this.value=this.value.replace(/\\D/g,'')" onchange="setLen(this.value)"><span class="stp"><b onclick="${E?'stepLen(1)':''}">︿</b><b onclick="${E?'stepLen(-1)':''}">﹀</b></span></span>${q('最小8位，最大16位')}
+      <span style="color:#606266;margin-left:10px">且要包含</span>
+      ${ck(c.tLower,'小写字母',E?"tg('tLower')":'')}
+      ${ck(c.tUpper,'大写字母',E?"tg('tUpper')":'')}
+      ${ck(c.tNum,'数字',E?"tg('tNum')":'')}
+      ${ck(c.tSym,'特殊符号',E?"tg('tSym')":'')}
+      <span style="color:#909399;font-size:11px;margin-left:-14px">至少选择 3 种密码类型；登录填写密码时检测到弱密码，提示更改密码。</span>
+    </div></div>`;
+  }
+  if(saveErr) h+=`<div class="row"><div class="lab"></div><div class="val"><div class="err">${saveErr}</div></div></div>`;
+  body.innerHTML=h;
+}
+function startEdit(){editing=true;draft={...cfg};saveErr='';renderAdm();}
+function cancelEdit(){
+  const changed=JSON.stringify(draft)!==JSON.stringify(cfg);
+  if(changed&&!confirm('温馨提示\n\n您有正在编辑的内容，是否确认取消？')) return;
+  editing=false;draft=null;saveErr='';renderAdm();
+}
+function tg(k){draft[k]=!draft[k];
+  if(k==='phone'&&draft.phone&&!draft.phonePwd&&!draft.phoneCode) draft.phonePwd=true;
+  fixDef();saveErr='';renderAdm();}
+function setv(k,v){draft[k]=v;saveErr='';renderAdm();}
+function setLen(v){draft.pwdLen=v===''?'':parseInt(v,10);saveErr='';renderAdm();}
+function stepLen(d){let v=parseInt(draft.pwdLen,10);if(isNaN(v))v=8;v=Math.min(16,Math.max(8,v+d));draft.pwdLen=v;saveErr='';renderAdm();}
+function fixDef(){ if(draft.defMethod==='phone'&&!draft.phone) draft.defMethod='acct'; if(draft.defMethod==='acct'&&!draft.acct) draft.defMethod='phone'; }
+function saveEdit(){
+  if(!draft.phone&&!draft.acct){saveErr='请至少选择一种登录支持方式';return renderAdm();}
+  if(draft.phone&&!draft.phonePwd&&!draft.phoneCode){saveErr='请至少选择一种手机支持的登录方式';return renderAdm();}
+  if(draft.strength==='strong'){
+    const n=parseInt(draft.pwdLen,10);
+    if(isNaN(n)||n<8||n>16){saveErr='密码长度最小8位，最大16位';return renderAdm();}
+    if([draft.tLower,draft.tUpper,draft.tNum,draft.tSym].filter(Boolean).length<3){saveErr='至少选择 3 种密码类型';return renderAdm();}
+  }
+  Object.assign(cfg,draft);editing=false;draft=null;saveErr='';renderAdm();
+  setTimeout(()=>alert('保存成功\n（配置约 3-5 分钟后在前台生效）'),30);
+}
+
+function goSms(){const m=$('#amsg');m.textContent='跳转至【注册和验证-短信配置】';m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',2500);}
+/* ---------- 前台 ---------- */
+let mode='pwd',phoneVal='',acctVal='',codeTimer=null,count=0,codeSent=false,wrong=0,remember=true,showPwd=false;
+const REG=['13800138000','13845151551'];
+function caps(){ // 当前前台可用能力
+  const code=cfg.phone&&cfg.phoneCode&&env.sms;
+  const pwdPhone=cfg.phone&&(cfg.phonePwd||(cfg.phoneCode&&!env.sms));
+  const pwd=cfg.acct||pwdPhone;
+  return {code,pwd,pwdPhone,acct:cfg.acct};
+}
+function defaultMode(){
+  const c=caps(); if(!c.pwd) return 'code'; if(!c.code) return 'pwd';
+  if(cfg.defMethod==='acct') return 'pwd';
+  return cfg.defInput==='code'?'code':'pwd';
+}
+function resetFront(){mode=defaultMode();clearInterval(codeTimer);count=0;codeSent=false;wrong=0;}
+function pwdTexts(c){
+  if(c.acct&&c.pwdPhone) return ['支持手机号/账号登录','请输入手机号/用户名'];
+  if(c.acct) return ['支持账号登录','请输入用户名'];
+  return ['支持手机号登录','请输入手机号'];
+}
+function renderFront(){
+  const c=caps(); const both=c.code&&c.pwd;
+  if(!both) mode=c.code?'code':'pwd';
+  let h='';
+  if(both){
+    h+=`<div class="lmode"><div class="${mode==='pwd'?'on':''}" onclick="switchMode('pwd')"><span class="ic">🔒</span>密码登录</div><div class="${mode==='code'?'on':''}" onclick="switchMode('code')"><span class="ic">123</span>验证码登录</div></div>`;
+  } else h+=`<div style="height:6px"></div>`;
+  if(mode==='pwd'){
+    const [lab,ph]=pwdTexts(c);
+    h+=`<div class="flab">${lab}</div>
+      <div class="inp" id="iAcct"><span class="i">👤</span><span class="star">*</span><input id="acct" placeholder="${ph}" value="${acctVal}" oninput="acctVal=this.value"></div><div class="ferr" id="eAcct"></div>
+      <div class="inp" id="iPwd" style="margin-top:12px"><span class="i">🔒</span><span class="star">*</span><input id="pwd" type="${showPwd?'text':'password'}" placeholder="请输入密码"><span class="eye" onclick="showPwd=!showPwd;renderFront()">${showPwd?'👁':'⊘'}</span></div><div class="ferr" id="ePwd"></div>
+      <div class="remember"><span class="cb ${remember?'':'off'}" onclick="remember=!remember;renderFront()"><i></i>记住账号</span></div>
+      <button class="lbtn" onclick="loginPwd()">登 录</button>
+      <div class="blinks"><a onclick="openPh('联系客服')">联系客服</a><a onclick="openPh('忘记密码')">忘记密码</a></div>`;
+  }else{
+    h+=`<div class="flab">支持手机号登录</div>
+      <div class="inp" id="iPhone"><span class="i">📱</span><span class="star">*</span><input id="phoneIn" type="tel" maxlength="11" placeholder="请输入手机号" value="${phoneVal}" oninput="this.value=this.value.replace(/\\D/g,'');phoneVal=this.value"></div><div class="ferr" id="ePhone"></div>
+      <div class="inp" id="iCode" style="margin-top:12px"><span class="i">✉</span><span class="star">*</span><input id="codeIn" maxlength="6" placeholder="请输入验证码" oninput="this.value=this.value.replace(/\\D/g,'')"><button class="getcode" id="gc" onclick="getCode()" ${count>0?'disabled':''}>${count>0?count+'s后重新获取':(codeSent?'重新获取':'获取验证码')}</button></div><div class="ferr" id="eCode"></div>
+      <div class="remember"><span class="cb ${remember?'':'off'}" onclick="remember=!remember;renderFront()"><i></i>记住账号</span><a onclick="openPh('联系客服')"><span>收不到验证码？</span>联系客服</a></div>
+      <button class="lbtn" onclick="loginCode()">登 录</button>
+      <div class="blinks"><a onclick="openPh('联系客服')">联系客服</a></div>`;
+  }
+  $('#loginBox').innerHTML=h;
+  renderCfgTable();
+}
+function switchMode(m){ if(m===mode)return;
+  // 手机号互相带入
+  if(m==='code'){ if(/^1\d{10}$/.test(acctVal)) phoneVal=acctVal; }
+  else { if(phoneVal&&!acctVal) acctVal=phoneVal; }
+  mode=m;renderFront();}
+function err(id,msg,box){ $('#'+id).textContent=msg||''; if(box)$('#'+box).classList.toggle('bad',!!msg);}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2000);}
+function checkPhone(){
+  const v=$('#phoneIn').value.trim();
+  if(!v){err('ePhone','请输入手机号','iPhone');return null;}
+  if(!/^1\d{10}$/.test(v)){err('ePhone','手机号格式不正确','iPhone');return null;}
+  err('ePhone','','iPhone');return v;
+}
+function getCode(){
+  const v=checkPhone(); if(!v) return;
+  if(!REG.includes(v)){ $('#ePhone').innerHTML='该手机号未注册，<a style="color:#f0c05a" onclick="goReg()">去注册</a>'; $('#iPhone').classList.add('bad'); return;}
+  if(env.limit){toast('已超过短信发送上限，请联系客服处理！');return;}
+  codeSent=true;wrong=0;count=60;toast('验证码已发送');
+  clearInterval(codeTimer);
+  codeTimer=setInterval(()=>{count--;const b=$('#gc'); if(b){b.disabled=count>0;b.textContent=count>0?count+'s后重新获取':'重新获取';} if(count<=0)clearInterval(codeTimer);},1000);
+  const b=$('#gc'); b.disabled=true;b.textContent='60s后重新获取';
+}
+function loginCode(){
+  const v=checkPhone(); const code=$('#codeIn').value.trim();
+  if(!v) return;
+  if(!REG.includes(v)){ $('#ePhone').innerHTML='该手机号未注册，<a style="color:#f0c05a" onclick="goReg()">去注册</a>'; $('#iPhone').classList.add('bad'); return;}
+  if(!code){err('eCode','请输入验证码','iCode');return;}
+  if(!codeSent){err('eCode','请先获取验证码','iCode');return;}
+  if(wrong>=5){err('eCode','验证码已失效，请重新获取','iCode');return;}
+  if(code!=='123456'){wrong++; err('eCode',wrong>=5?'验证码错误次数过多，请重新获取':'验证码错误','iCode'); if(wrong>=5){clearInterval(codeTimer);count=0;const b=$('#gc');b.disabled=false;b.textContent='重新获取';} return;}
+  err('eCode','','iCode'); toast('登录成功'); setTimeout(()=>openPh('首页（已登录）'),700);
+}
+function loginPwd(){
+  const a=$('#acct').value.trim(),p=$('#pwd').value;
+  const [,ph]=pwdTexts(caps());
+  err('eAcct',a?'':ph.replace('请输入','请输入'),'iAcct');
+  err('ePwd',p?'':'请输入密码','iPwd');
+  if(!a||!p) return;
+  toast('登录成功'); setTimeout(()=>openPh('首页（已登录）'),700);
+}
+function goReg(){openPh('注册页（现有页面）')}
+$('#tabReg').onclick=goReg;
+function openPh(t){$('#phText').textContent=t;$('#ph').style.display='flex';}
+function closePh(){$('#ph').style.display='none';resetFront();renderFront();}
+
+function renderCfgTable(){
+  const c=caps();
+  const ways=[]; if(cfg.phone)ways.push('手机号码'); if(cfg.acct)ways.push('会员账号');
+  const pm=[]; if(cfg.phone){ if(cfg.phonePwd)pm.push('密码登录'); if(cfg.phoneCode)pm.push('短信验证码登录'); }
+  const entries=[c.pwd?'密码登录':null,c.code?'验证码登录':null].filter(Boolean);
+  $('#cfgTable').innerHTML=`
+   <tr><td>支持方式</td><td>${ways.join('、')}</td></tr>
+   <tr><td>手机支持的登录方式</td><td>${cfg.phone?pm.join('、'):'—（未勾选手机号码）'}</td></tr>
+   <tr><td>默认登录方式</td><td>${cfg.defMethod==='phone'?'手机号码':'会员账号'}${cfg.phone&&cfg.phonePwd&&cfg.phoneCode?'；手机默认：'+(cfg.defInput==='code'?'短信验证码输入框':'密码输入框'):''}</td></tr>
+   <tr><td>短信通道</td><td>${env.sms?'有可用通道':'<span style="color:#c0392b">无可用通道（验证码登录不展示）</span>'}</td></tr>
+   <tr><td>前台登录入口</td><td><b>${entries.join(' / ')}</b>${entries.length>1?'（可切换，默认 '+(defaultMode()==='code'?'验证码登录':'密码登录')+'）':'（不展示切换）'}</td></tr>`;
+}
+
+renderAdm();resetFront();renderFront();
+</script>
+</body>
+</html>
