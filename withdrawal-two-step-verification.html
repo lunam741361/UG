@@ -41,8 +41,6 @@ button,input,select{font-family:inherit}
 .adm{--e-pri:#1f6dff;--e-t1:#303133;--e-t2:#606266;--e-t3:#909399;--e-dis:#c0c4cc;--e-bd:#dcdfe6;--e-bd2:#ebeef5;--e-bg:#f5f7fa;
   background:#fff;color:var(--e-t1);border-radius:8px;overflow:hidden;border:1px solid var(--line);font-size:12px;color-scheme:light}
 .adm-bar{background:var(--e-pri);color:#fff;display:flex;justify-content:space-between;padding:0 14px;height:40px;align-items:center;font-size:12px}
-.adm-crumb{padding:10px 14px;border-bottom:1px solid var(--e-bd2);color:var(--e-t3);display:flex;flex-wrap:wrap;gap:4px 14px}
-.adm-crumb b{color:var(--e-t1)}
 .adm-tabs{display:flex;gap:18px;padding:0 14px;border-bottom:1px solid var(--e-bd2);overflow-x:auto}
 .adm-tabs span{padding:9px 0;white-space:nowrap;color:var(--e-t2)}
 .adm-tabs span.on{color:var(--e-pri);border-bottom:2px solid var(--e-pri)}
@@ -65,10 +63,9 @@ button,input,select{font-family:inherit}
 .dash{border-top:1px dashed var(--e-bd);margin:12px 0}
 .items{display:flex;flex-wrap:wrap;gap:10px 24px}
 .item{display:flex;flex-direction:column;gap:2px;min-width:110px}
-.e-link{color:var(--e-pri);cursor:pointer;font-size:12px;background:none;border:0;padding:0 0 0 20px;text-align:left}
+.e-link{color:var(--e-pri);cursor:pointer;font-size:12px;background:none;border:0;padding:0 0 0 20px;text-align:left;text-decoration:none}
 .e-tip{font-size:11px;color:#e6a23c;padding-left:20px;max-width:190px}
 .e-err{color:#f56c6c;font-size:12px;margin-top:6px}
-.new{font-size:10px;line-height:16px;padding:0 5px;border-radius:3px;background:#fdf6ec;color:#b7791f;border:1px solid #f5dab1;font-weight:500}
 .other{color:var(--e-dis);display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .adm-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--e-bd2);background:#fafbfc;align-items:center}
 .e-btn{height:28px;padding:0 14px;border-radius:4px;border:1px solid var(--e-bd);background:#fff;color:var(--e-t2);cursor:pointer;font-size:12px}
@@ -77,6 +74,69 @@ button,input,select{font-family:inherit}
 .e-toast{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#f0f9eb;color:#67c23a;border:1px solid #e1f3d8;padding:8px 16px;border-radius:4px;z-index:50;font-size:12px}
 .e-toast.err{background:#fef0f0;color:#f56c6c;border-color:#fde2e2}
 
+/* 当前后台页面 */
+.adm{--e-pri:#409eff;--e-bd:#e4e8f0;--e-t2:#606266;width:calc(100% + max(16px,env(safe-area-inset-left,0px)) + max(16px,env(safe-area-inset-right,0px)) + 16px);max-width:none;margin:-20px 0 20px calc(-8px - max(16px,env(safe-area-inset-left,0px)));border:0;border-radius:0;background:#fff}
+.adm-bar{height:40px;background:#105fbd;gap:12px;justify-content:flex-start;overflow-x:auto;white-space:nowrap}
+.adm-brand{display:flex;align-items:center;gap:10px;min-width:242px;font-weight:700}
+.adm-brand span{background:#eff6ff;color:#185594;padding:1px 10px}
+.adm-menu{display:flex;gap:0;background:transparent;border:0;padding:0;overflow:visible}
+.adm-menu span,.adm-menu .on{display:grid;place-content:center;justify-items:center;min-width:59px;height:40px;padding:0;border:0;color:#fff;font-size:11px;line-height:1.25}
+.adm-menu b{font-size:15px}
+.adm-menu .on{background:#377fd0}
+.adm-time{margin-left:auto;padding:2px 8px;border:1px solid #ffffff36;border-radius:5px}
+.adm-modules{display:flex;gap:5px;padding:7px 32px;border-bottom:0;background:#fff}
+.adm-modules span{padding:3px 8px;border:1px solid var(--e-bd);border-radius:5px}
+.adm-modules .current{border-color:var(--e-pri);background:#ecf5ff;color:#22558a}
+.adm-path{padding:6px 16px 9px;border-bottom:1px solid var(--e-bd)}
+.adm-path span{margin-inline:6px;color:#909399}
+.adm-path b{color:#245886;font-weight:400}
+.adm-body{margin:0;padding:14px clamp(12px,2.25vw,40px) 18px}
+.adm-tabs{gap:28px;padding:0;margin:0 0 11px}
+.adm-tabs span,.adm-tabs a{padding:8px 0;color:#303133}
+.adm-tabs span.on{font-weight:400}
+.adm-settings{border:1px solid var(--e-bd);border-radius:2px}
+.adm-title{background:#f8f8f8;padding:11px 14px;border-bottom:1px solid var(--e-bd);font-size:12px;font-weight:500}
+.adm-row{display:grid;grid-template-columns:minmax(140px,12.2%) minmax(0,1fr) 126px;min-height:51px}
+.adm-row + .adm-row{border-top:1px solid var(--e-bd)}
+.adm-label,.adm-actions{background:#f8f8f8;padding:10px 14px}
+.adm-label{margin:0;font-size:12px;font-weight:500;border-right:1px solid var(--e-bd)}
+.adm-label small,.adm-recovery small{display:block;color:#858b95;font-size:11px;font-weight:400}
+.adm-value{display:flex;align-items:center;flex-wrap:wrap;gap:8px 26px;padding:10px 14px;color:#909399}
+.adm-value label{display:inline-flex;align-items:center;gap:6px}
+.adm-value label input{margin:0;accent-color:var(--e-pri)}
+.adm-value .selected{color:var(--e-pri)}
+.adm-recovery{display:grid;gap:8px}
+.adm-recovery div{display:flex;flex-wrap:wrap;gap:6px 24px}
+.adm-recovery div + small{margin-top:8px}
+.adm-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;border-left:1px solid var(--e-bd)}
+.adm-actions .e-btn{height:23px;padding:0 10px;font-size:11px;white-space:nowrap}
+.adm-actions .e-btn:disabled{opacity:.5;cursor:default}
+.adm-switch{width:34px;height:18px;border-radius:10px;background:#e8eaee;position:relative;margin-inline:-19px}
+.adm-switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;background:white;border-radius:50%}
+.withdraw .adm-label,.withdraw .adm-value,.withdraw .adm-actions{background:#f7faff}
+.withdraw .adm-value{display:block}
+.withdraw .adm-actions{align-items:flex-start}
+.adm-options{display:flex;flex-wrap:wrap;gap:8px 24px;padding:4px 0}
+.withdraw .box{margin:8px 0 0;background:#fff;max-width:860px}
+.withdraw .dirty{display:block;margin-top:6px}
+@media(max-width:680px){
+  .adm-row{grid-template-columns:minmax(0,1fr) auto}
+  .adm-label{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--e-bd)}
+  .adm-actions{padding-inline:8px}
+}
+.top{padding-top:2px}
+.adm-tabs a,.adm-tabs a:hover{text-decoration:none}
+.adm-value input:is([type="checkbox"],[type="radio"]){appearance:none;display:inline-grid;place-content:center;flex:none;width:13px;height:13px;border:1px solid #c8ced8;background:#fff;cursor:pointer}
+.adm-value input[type="checkbox"]{border-radius:2px}
+.adm-value input[type="radio"]{border-radius:50%}
+.adm-value input:is([type="checkbox"],[type="radio"]):checked{background:#409eff;border-color:#409eff}
+.adm-value input[type="checkbox"]:checked::before{content:"";width:6px;height:3px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+.adm-value input[type="radio"]:checked::before{content:"";width:4px;height:4px;border-radius:50%;background:#fff}
+.adm-value input:is([type="checkbox"],[type="radio"]):disabled{cursor:default;background:#f3f5f8;border-color:#dce2ec}
+.adm-value input:is([type="checkbox"],[type="radio"]):checked:disabled{background:#b7c5d6;border-color:#b7c5d6}
+.withdraw:not(.editing) :is(.adm-label,.adm-actions){background:#f8f8f8}
+.withdraw:not(.editing) .adm-value{background:#fff}
+.withdraw:not(.editing) .box{background:#fafbfc}
 /* ===== 模拟面板 ===== */
 .sim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 @media (max-width:480px){.sim{grid-template-columns:minmax(0,1fr)}}
@@ -181,6 +241,61 @@ button.row{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+<main>
+  <section class="adm" aria-label="后台安全中心配置">
+    <div class="adm-bar">
+      <div class="adm-brand"><span>logo 500×100px</span> QA品牌回归</div>
+      <nav class="adm-menu" aria-label="后台主导航">
+        <span><b>▦</b>仪表盘</span><span><b>▤</b>运营</span><span><b>♟</b>游戏</span><span class="on" aria-current="true"><b>♟</b>会员</span><span><b>♧</b>代理</span><span><b>♔</b>优惠</span><span><b>▣</b>财务</span><span><b>▥</b>报表</span><span><b>⚑</b>风控</span><span><b>⚙</b>系统</span>
+      </nav>
+      <span class="adm-time">◷ 时区：UTC+08:00</span><strong>Tavin</strong>
+    </div>
+    <div class="adm-modules"><span>仪表盘 ⊙</span><span class="current">注册和验证 ⊙</span></div>
+    <div class="adm-path">会员 <span>/</span> <b>注册和验证</b></div>
+    <div class="adm-body">
+      <nav class="adm-tabs" aria-label="注册和验证配置"><span>登录/注册配置</span><span class="on" aria-current="page">安全中心配置</span><a href="./04-短信配置.html" target="_self">短信配置</a><span>会员基本信息设置</span><span>防刷风控</span></nav>
+      <section class="adm-settings" aria-labelledby="admTitle">
+        <h2 class="adm-title" id="admTitle">安全中心配置</h2>
+<div class='adm-row'><div class='adm-label'>注册时安全绑定<small>（即提高账户安全）</small></div><div class='adm-value'><label class="selected"><input type="radio" checked disabled> 不强制绑定（推荐）</label></div><div class='adm-actions'><button class='e-btn pri' type='button' disabled>修改</button></div></div>
+<div class='adm-row'><div class='adm-label'>安全中心新增/修改验证<small>（即敏感重要资料先验证才能修改）</small></div><div class='adm-value'><label><input type="radio" disabled> 开启安全验证（勾选验证以下任意1项）</label><label class="selected"><input type="radio" checked disabled> 无需验证（直接修改）</label></div><div class='adm-actions'><button class='e-btn pri' type='button' disabled>修改</button></div></div>
+<div class='adm-row'><div class='adm-label'>会员自助找回密码<small>（即忘记密码）</small></div><div class='adm-value'><div class="adm-recovery"><small>第一步验证项（必选，勾选任意验证1项，若未绑定，则只能找人工客服）</small><div><label><input type="checkbox" checked disabled> 验证手机短信</label><label><input type="checkbox" checked disabled> 验证Google验证器</label><label><input type="checkbox" checked disabled> 验证密保问题（仅支持会员账号）</label></div><small>再次验证（选填，验证已绑定的任意1项；未绑定所选方式则跳过）</small><div><label><input type="checkbox" disabled> 验证手机短信</label><label><input type="checkbox" disabled> 验证Google验证器</label><label><input type="checkbox" disabled> 密保验证</label></div></div></div><div class='adm-actions'><button class='e-btn pri' type='button' disabled>修改</button></div></div>
+<div class='adm-row'><div class='adm-label'>首次设置提现密码安全项</div><div class='adm-value'><label class="selected"><input type="radio" checked disabled> 无需任何验证（推荐）</label><label><input type="radio" disabled> 需验证登录密码（信任设备免验证）</label></div><div class='adm-actions'><button class='e-btn pri' type='button' disabled>修改</button></div></div>
+        <div class="adm-row withdraw editing" id="withdrawRow">
+          <h3 class="adm-label" id="withdrawProtection">提现资产保护</h3>
+          <div class="adm-value" role="group" aria-labelledby="withdrawProtection">
+            <div class="adm-options">
+              <label class="ck selected"><input type="checkbox" id="cEnabled"> 申请提现两步验证（勾选开启）</label>
+              <label class="ck"><input type="checkbox" id="cCrypto"> 添加不记名虚拟币地址两步验证（勾选开启，信任设备免验证）</label>
+            </div>
+            <div class="box" id="cBox">
+              <h4>验证频率</h4>
+              <div class="radios" role="radiogroup" aria-label="验证频率">
+                <label><input type="radio" name="freq" value="first" id="fFirst"> 只首次提现验证</label>
+                <label><input type="radio" name="freq" value="daily" id="fDaily"> 每天首次提现验证</label>
+                <label><input type="radio" name="freq" value="interval" id="fInt"> 每隔
+                  <span class="stepper"><button type="button" id="nMinus" aria-label="减少">−</button><input id="cN" inputmode="numeric" value="1" aria-label="间隔天数"><button type="button" id="nPlus" aria-label="增加">+</button></span> 天验证一次</label>
+                <label><input type="radio" name="freq" value="every" id="fEvery"> 每次提现都验证</label>
+              </div>
+              <div class="dash"></div>
+              <h4>安全验证项 <span style="color:#909399;font-weight:400">（至少勾选 1 项，会员可任选其一验证）</span></h4>
+              <div class="items">
+                <div class="item"><label class="ck" id="lSms"><input type="checkbox" id="iSms"> 短信验证</label>
+                  <a class="e-link" href="./04-短信配置.html" target="_self">查看短信配置</a>
+                  <span class="e-tip" id="smsTip" hidden>请先完成「短信配置」后再开启此项</span></div>
+                <div class="item"><label class="ck"><input type="checkbox" id="iGoogle"> 谷歌安全码验证</label></div>
+                <div class="item"><label class="ck"><input type="checkbox" id="iQ"> 密保问题验证</label></div>
+              </div>
+              <div class="e-err" id="cErr" hidden></div>
+            </div>
+            <span class="dirty" id="dirty" hidden>有未保存的修改</span>
+          </div>
+          <div class="adm-actions"><button class="e-btn pri" id="cEdit" type="button" hidden>修改</button><button class="e-btn" id="cCancel" type="button">取消</button><button class="e-btn pri" id="cSave" type="button">保存</button></div>
+        </div>
+<div class='adm-row'><div class='adm-label'>大额两步验证保护</div><div class='adm-value'><span class="selected">关</span><span class="adm-switch" aria-hidden="true"></span><span>开</span></div><div class='adm-actions'><button class='e-btn pri' type='button' disabled>修改</button></div></div>
+<div class='adm-row'><div class='adm-label'>设备信任开关<small>（方便懒人免密码修改资料）</small></div><div class='adm-value'><div class="adm-recovery"><small>可信设备免登录密码验证的场景（勾选项免密码，未勾选项仍需验证登录密码）</small><div><label><input type="checkbox" checked disabled> 修改会员资料</label><label><input type="checkbox" checked disabled> 修改登录密码</label><label><input type="checkbox" checked disabled> 提现相关操作（提现密码 / 提现账号）</label></div></div></div><div class='adm-actions'><button class='e-btn pri' type='button' disabled>修改</button></div></div>
+    </section>
+    </div>
+  </section>
 <header class="top">
   <div>
     <div class="eyebrow">UG · 会员 · 注册和验证 · 安全中心配置 · 提现资产保护</div>
@@ -190,45 +305,8 @@ button.row{cursor:pointer}
   <div class="demo-key">演示数据：短信/谷歌验证码 <b>123456</b> · 密保答案 <b>北京</b> · 提现密码已预填</div>
 </header>
 
-<main class="grid">
-  <!-- 左栏 -->
+<div class="grid">
   <section class="col">
-    <div class="adm" aria-label="后台配置复刻">
-      <div class="adm-bar"><span>LG娱乐城(1170)</span><span>(UTC +8) 2026-10-25　asean</span></div>
-      <div class="adm-crumb"><span>会员</span><span>›</span><span>注册和验证</span><span>›</span><b>安全中心配置</b></div>
-      <div class="adm-tabs"><span>登录/注册配置</span><span class="on">安全中心配置</span><span>绑定三方配置</span><span>短信配置</span><span>邮箱验证</span><span>KYC验证配置</span></div>
-      <div class="adm-body">
-        <div class="adm-sec">提现资产保护 <span class="new">本次更新</span></div>
-        <label class="ck"><input type="checkbox" id="cEnabled"> 申请提现两步验证 <span class="sub">(勾选开启)</span></label>
-        <div class="box" id="cBox">
-          <h4>验证频率</h4>
-          <div class="radios" role="radiogroup" aria-label="验证频率">
-            <label><input type="radio" name="freq" value="first" id="fFirst"> 只首次提现验证</label>
-            <label><input type="radio" name="freq" value="daily" id="fDaily"> 每天首次提现验证</label>
-            <label><input type="radio" name="freq" value="interval" id="fInt"> 每隔
-              <span class="stepper"><button type="button" id="nMinus" aria-label="减少">−</button><input id="cN" inputmode="numeric" value="1" aria-label="间隔天数"><button type="button" id="nPlus" aria-label="增加">+</button></span> 天验证一次</label>
-            <label><input type="radio" name="freq" value="every" id="fEvery"> 每次提现都验证</label>
-          </div>
-          <div class="dash"></div>
-          <h4>安全验证项 <span style="color:#909399;font-weight:400">（至少勾选 1 项，会员可任选其一验证）</span></h4>
-          <div class="items">
-            <div class="item"><label class="ck" id="lSms"><input type="checkbox" id="iSms"> 短信验证</label>
-              <button type="button" class="e-link" id="toSms">查看短信配置</button>
-              <span class="e-tip" id="smsTip" hidden>请先完成「短信配置」后再开启此项</span></div>
-            <div class="item"><label class="ck"><input type="checkbox" id="iGoogle"> 谷歌安全码验证 <span class="new">新增</span></label></div>
-            <div class="item"><label class="ck"><input type="checkbox" id="iQ"> 密保问题验证</label></div>
-          </div>
-          <div class="e-err" id="cErr" hidden></div>
-        </div>
-        <div class="other">
-          <span>☐ 添加不记名虚拟币地址两步验证（勾选开启）— 本期不涉及</span>
-          <span>☐ 添加法定货币账号两步验证（勾选开启）— 本期不涉及</span>
-        </div>
-      </div>
-      <div class="adm-foot"><span class="dirty" id="dirty" hidden>● 有未保存的修改</span>
-        <button class="e-btn" id="cCancel" type="button">取消</button><button class="e-btn pri" id="cSave" type="button">保存</button></div>
-    </div>
-
     <div class="card">
       <div class="card-h"><h2>模拟会员与环境</h2><button class="ghost" id="reset" type="button">重置演示</button></div>
       <div class="card-b">
@@ -336,6 +414,7 @@ button.row{cursor:pointer}
       </ol></div>
     </div>
   </section>
+  </div>
 </main>
 
 <script>
@@ -343,9 +422,10 @@ const $=id=>document.getElementById(id);
 const M={sms:{name:'手机验证',bind:'手机',row:'rPhone'},google:{name:'谷歌验证',bind:'谷歌验证器',row:'rGoogle'},question:{name:'密保验证',bind:'密保问题',row:'rQ'}};
 const ORDER=['sms','google','question'];
 const FREQ={first:'只首次提现验证',daily:'每天首次提现验证',interval:'每隔 N 天验证一次',every:'每次提现都验证'};
-const DEF_CFG={enabled:true,freq:'every',n:1,items:{sms:true,google:true,question:true}};
+const DEF_CFG={enabled:true,cryptoEnabled:false,freq:'every',n:1,items:{sms:true,google:true,question:true}};
 const DEF_MEM={phone:false,google:true,question:false,audit:true,trust:false,smsCh:true,hist:'never'};
 let saved=clone(DEF_CFG), draft=clone(DEF_CFG), mem=clone(DEF_MEM);
+let editing=true;
 let balance=2327.94, fails={sms:0,google:0,question:0}, lockedUntil=0, curTab=null, timer=null, cd=0, codeSent=false, fromGuide=false;
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -355,14 +435,21 @@ function bound(k){return k==='sms'?mem.phone:k==='google'?mem.google:mem.questio
 
 /* ---------- 后台 ---------- */
 function renderCfg(){
+  $('withdrawRow').classList.toggle('editing',editing);
+  $('cEdit').hidden=editing;
+  $('cSave').hidden=!editing;
+  $('cCancel').hidden=!editing;
+  $('withdrawRow').querySelectorAll('.adm-value input, .adm-value button').forEach(control=>{control.disabled=!editing});
+  $('cCrypto').checked=draft.cryptoEnabled;
+
   $('cEnabled').checked=draft.enabled;
   $('cBox').hidden=!draft.enabled;
   document.querySelectorAll('input[name=freq]').forEach(r=>r.checked=r.value===draft.freq);
-  $('cN').value=draft.n; $('nMinus').disabled=draft.n<=1; $('nPlus').disabled=draft.n>=30;
-  $('iSms').checked=draft.items.sms && mem.smsCh; $('iSms').disabled=!mem.smsCh;
+  $('cN').value=draft.n; $('nMinus').disabled=!editing||draft.n<=1; $('nPlus').disabled=!editing||draft.n>=30;
+  $('iSms').checked=draft.items.sms && mem.smsCh; $('iSms').disabled=!editing||!mem.smsCh;
   $('lSms').classList.toggle('dis',!mem.smsCh); $('smsTip').hidden=mem.smsCh;
   $('iGoogle').checked=draft.items.google; $('iQ').checked=draft.items.question;
-  $('dirty').hidden=JSON.stringify(draft)===JSON.stringify(saved);
+  $('dirty').hidden=!editing||JSON.stringify(draft)===JSON.stringify(saved);
   renderVerdict();
 }
 function eToast(t,err){const d=document.createElement('div');d.className='e-toast'+(err?' err':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -374,14 +461,16 @@ $('cN').onchange=e=>{let v=parseInt(e.target.value,10);if(isNaN(v))v=1;draft.n=M
 $('iSms').onchange=e=>{draft.items.sms=e.target.checked;renderCfg()};
 $('iGoogle').onchange=e=>{draft.items.google=e.target.checked;renderCfg()};
 $('iQ').onchange=e=>{draft.items.question=e.target.checked;renderCfg()};
-$('toSms').onclick=()=>eToast('新标签页打开：会员 › 注册和验证 › 短信配置');
+
+$('cCrypto').onchange=e=>{draft.cryptoEnabled=e.target.checked;renderCfg()};
+$('cEdit').onclick=()=>{editing=true;renderCfg();$('cEnabled').focus()};
 $('cSave').onclick=()=>{
   if(draft.enabled && !ORDER.some(k=>draft.items[k]&&(k!=='sms'||mem.smsCh))){$('cErr').textContent='请至少勾选 1 项安全验证项';$('cErr').hidden=false;return}
-  $('cErr').hidden=true; saved=clone(draft); renderCfg(); renderVerdict();
+  $('cErr').hidden=true; saved=clone(draft); editing=false; renderCfg(); $('cEdit').focus();
   eToast('保存成功，前台 3-5 分钟后生效（原型即时生效）');
-  log(`后台保存：${saved.enabled?'开启':'关闭'}申请提现两步验证；频率=${saved.freq==='interval'?`每隔${saved.n}天`:FREQ[saved.freq]}；验证项=${ORDER.filter(k=>saved.items[k]).map(k=>M[k].name).join('、')||'无'}`);
+  log(`后台保存：不记名虚拟币地址两步验证=${saved.cryptoEnabled?'开启':'关闭'}；${saved.enabled?'开启':'关闭'}申请提现两步验证；频率=${saved.freq==='interval'?`每隔${saved.n}天`:FREQ[saved.freq]}；验证项=${ORDER.filter(k=>saved.items[k]).map(k=>M[k].name).join('、')||'无'}`);
 };
-$('cCancel').onclick=()=>{draft=clone(saved);$('cErr').hidden=true;renderCfg();log('后台点「取消」，恢复为上次保存的配置')};
+$('cCancel').onclick=()=>{draft=clone(saved);editing=false;$('cErr').hidden=true;renderCfg();$('cEdit').focus();log('后台点「取消」，恢复为上次保存的配置')};
 
 /* ---------- 判定 ---------- */
 function decide(){
@@ -419,7 +508,7 @@ function bindSim(){
   for(const id in map){$(id).checked=mem[map[id]];$(id).onchange=e=>{mem[map[id]]=e.target.checked;renderCfg();renderSc();renderVerdict()}}
   $('mHist').value=mem.hist; $('mHist').onchange=e=>{mem.hist=e.target.value;renderVerdict()};
 }
-$('reset').onclick=()=>{saved=clone(DEF_CFG);draft=clone(DEF_CFG);mem=clone(DEF_MEM);balance=2327.94;fails={sms:0,google:0,question:0};lockedUntil=0;fromGuide=false;
+$('reset').onclick=()=>{editing=true;saved=clone(DEF_CFG);draft=clone(DEF_CFG);mem=clone(DEF_MEM);balance=2327.94;fails={sms:0,google:0,question:0};lockedUntil=0;fromGuide=false;
   $('amt').value='100';$('pwd').value='123456';closeAll();show('sWd');renderAll();$('log').innerHTML='<li class="empty">点击手机里的「确定提现」开始演示。</li>'};
 $('clearLog').onclick=()=>{$('log').innerHTML='<li class="empty">日志已清空。</li>'};
 
