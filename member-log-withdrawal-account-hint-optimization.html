@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会员日志</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#606266;background:#fff;height:100vh;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{display:flex;height:100vh}
+#sys{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.top{height:50px;background:#0d63c9;color:#fff;display:flex;align-items:center;padding:0 24px;flex:none}
+.top b{font-size:15px;margin-right:36px;white-space:nowrap}
+.top nav{display:flex;height:100%}
+.top nav a{width:66px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;white-space:nowrap}
+.top nav a.on{background:rgba(255,255,255,.22);box-shadow:inset 0 -2px #fff}
+.top .r{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:13px;white-space:nowrap}
+.top .tz{background:rgba(255,255,255,.14);border-radius:6px;padding:3px 10px}
+.tabs{display:flex;gap:8px;padding:8px 20px;flex:none;align-items:center;font-size:12px;overflow:hidden}
+.tabs a{border:1px solid #e4e7ed;border-radius:5px;padding:4px 10px;white-space:nowrap;cursor:pointer;color:#303133}
+.tabs a.on{background:#e3effd;border-color:#409eff;color:#1f5fae}
+.crumb{padding:8px 20px 12px;border-bottom:1px solid #ebeef5;flex:none;display:flex;justify-content:space-between}
+.crumb b{font-weight:400;color:#1f5fae}.crumb span:last-child{color:#409eff;font-size:13px}
+.page{flex:1;min-height:0;display:none;flex-direction:column;padding:16px 12px 8px}
+.page.on{display:flex}
+.flt{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;flex:none;align-items:center}
+.flt input,.flt select,.fld input,.fld textarea{height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 10px;background:#fff;outline:0}
+.flt input:focus,.flt select:focus,.fld input:focus,.fld textarea:focus{border-color:#409eff}
+::placeholder{color:#b4b8bf}
+.seg{display:flex;border:1px solid #dcdfe6;border-radius:4px;overflow:hidden}
+.seg button{border:0;background:#fff;height:30px;width:45px;cursor:pointer;border-right:1px solid #dcdfe6}
+.seg button:last-child{border:0}.seg .on{background:#409eff;color:#fff}
+.rng{display:flex;align-items:center;border:1px solid #dcdfe6;border-radius:4px;height:32px;padding:0 4px}
+.rng input{border:0;height:28px;width:172px;font-size:13px}
+.btn{height:32px;padding:0 15px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#409eff;color:#409eff}
+.btn.p{background:#409eff;border-color:#409eff;color:#fff}.btn.p:hover{background:#66b1ff}
+.tw{flex:1;min-height:0;overflow:auto;border:1px solid #ebeef5;border-radius:6px 6px 0 0}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:2170px}
+th{position:sticky;top:0;background:#fff;height:68px;color:#909399;font-size:14px;z-index:2}
+th,td{border-right:1px solid #ebeef5;border-bottom:1px solid #ebeef5;text-align:center;padding:0 12px}
+td{height:86px}tr:nth-child(even) td{background:#fafafa}tbody tr:hover td{background:#f5f7fa}
+.lk{color:#409eff}.ok{color:#23a55a}.bad{color:#f56c6c}.op{font-size:13px;color:#409eff}
+.clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all;color:#409eff;cursor:pointer;outline-offset:2px}
+.ft{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:10px 16px;border:1px solid #ebeef5;border-top:0;border-radius:0 0 6px 6px;flex:none}
+.ft i{font-style:normal;width:32px;height:32px;line-height:32px;text-align:center;border-radius:3px;background:#f4f4f5;color:#c0c4cc}.ft i.on{background:#409eff;color:#fff}
+.empty{text-align:center;color:#909399;padding:60px}
+/* 提示 */
+#tip{position:fixed;z-index:50;background:#fff;border:1px solid #ebeef5;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.16);padding:12px 16px;max-width:380px;font-size:13px;line-height:22px;color:#303133;display:none;word-break:break-all}
+#tip:before{content:"";position:absolute;left:var(--ax,50%);width:10px;height:10px;background:#fff;border:1px solid #ebeef5;transform:translateX(-50%) rotate(45deg)}
+#tip.up:before{bottom:-6px;border-top:0;border-left:0}#tip.dn:before{top:-6px;border-bottom:0;border-right:0}
+#tip dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+#tip dt{color:#909399;white-space:nowrap}#tip dd{margin:0}
+/* 弹框 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none;align-items:center;justify-content:center}
+.mask.on{display:flex}
+.dlg{background:#fff;border-radius:4px;width:696px;max-height:96vh;display:flex;flex-direction:column;padding:14px}
+.dlg h3{margin:0 0 14px;font-weight:400;font-size:18px;color:#303133;display:flex;justify-content:space-between}
+.x{border:0;background:none;font-size:20px;color:#909399;cursor:pointer;line-height:1}
+.cb{width:14px;height:14px;border:1px solid #dcdfe6;border-radius:2px;background:#fff;padding:0;cursor:pointer;color:#fff;font-size:11px;line-height:11px;flex:none}
+.cb.c,.cb.h{background:#409eff;border-color:#409eff}.cb.c:before{content:"✓"}.cb.h:before{content:"–"}
+.nd span,.ck span{cursor:pointer}
+.act{display:flex;justify-content:flex-end;gap:12px;margin-top:16px}
+.ex{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:6px 10px}.ck{display:flex;align-items:center;gap:8px}
+#msg{position:fixed;top:24px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:4px;background:#f0f9eb;border:1px solid #e1f3d8;color:#529b2e;z-index:90;display:none}
+#msg.e{background:#fef0f0;border-color:#fde2e2;color:#f56c6c}
+/* 标注 */
+#note{width:350px;flex:none;border-left:1px solid #e4d9b8;background:#fffdf5;overflow:auto;padding:16px 18px 70px;font-size:13px;line-height:1.7;color:#4a4a4a;z-index:30;position:relative}
+#note h2{font-size:15px;margin:0 0 10px;color:#222}#note h4{margin:18px 0 4px;font-size:13px;color:#222;display:flex;gap:7px;align-items:center}
+#note ul{margin:0;padding-left:18px}#note li{margin:3px 0}
+#note table{width:100%;border-collapse:collapse;margin:6px 0;table-layout:auto}#note th,#note td{position:static;height:auto;padding:4px 6px;border:1px solid #e8dfc3;font-size:12px;text-align:left;background:none;color:#4a4a4a}
+.mk{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#f08c00;color:#fff;font:700 11px/18px Arial;text-align:center;flex:none;margin-left:4px;vertical-align:middle}
+h4 .mk{margin:0}
+#tg{position:fixed;left:20px;bottom:16px;z-index:95;border:0;border-radius:16px;background:#f08c00;color:#fff;padding:6px 14px;cursor:pointer;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.off #note,.off .mk{display:none}.off #tg{background:#c0c4cc;opacity:.55}
+body:not(.off) .mask{right:350px}
+</style></head><body>
+<div id="app"><div id="sys">
+ <div class="top"><b>王朝娱乐</b><nav id="nav"></nav><div class="r"><span class="tz">时区：UTC+08:00</span><b style="margin:0">tavian</b></div></div>
+ <div class="tabs"><a id="t1" class="on">会员日志</a></div>
+ <div class="crumb"><span>会员 &nbsp;/&nbsp; <b>会员日志</b></span><span id="gd">操作教程</span></div>
+ <section class="page on" id="p1">
+  <div class="flt">
+   <div class="seg" id="dwm"><button data-d="0" class="on">日</button><button data-d="6">周</button><button data-d="29">月</button></div>
+   <div class="rng"><input id="f1" placeholder="开始时间" aria-label="开始时间">-<input id="f2" placeholder="结束时间" aria-label="结束时间"></div>
+   <select id="fk" aria-label="搜索类型"><option value="mid">会员ID</option><option value="acc">会员账号</option></select>
+   <input id="fv" style="width:150px" placeholder="请输入会员ID">
+   <select id="fp" style="width:126px" aria-label="操作项目"></select>
+   <select id="fo" style="width:150px" aria-label="操作小项"></select>
+   <select id="fe" style="width:112px" aria-label="操作入口"><option value="">操作入口</option><option>大厅</option><option>后台</option></select>
+   <select id="fr" style="width:140px" aria-label="操作结果"><option value="">全部操作结果</option><option>成功</option><option>失败</option></select>
+   <button class="btn p" id="sb">搜索</button><button class="btn" id="rs">重置</button>
+   <span id="exw" style="margin-left:auto"><button class="btn" id="ex">⤓ 导出报表</button><span class="mk">4</span></span>
+  </div>
+  <div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="bd"></tbody></table></div>
+  <div class="ft"><i>‹</i><i class="on">1</i><i>›</i><span id="tot"></span><span>100条/页</span></div>
+ </section>
+</div>
+<aside id="note">
+ <h2>需求标注</h2>
+ <h4><span class="mk">1</span>提示浮层合并为一个</h4>
+ <ul><li>去掉黑色提示，只保留白色浮层。</li><li>适用于「变更前」「变更后」两列的所有内容，不限于提现账号。</li><li>鼠标悬停时出现，移开后消失；鼠标可移入浮层选中文字。</li><li>默认显示在内容上方，上方空间不足时显示在下方。</li><li>内容为「无」时不出提示。</li></ul>
+ <h4><span class="mk">2</span>提现账号内容改为中文</h4>
+ <ul><li>浮层按「名称 + 内容」逐行展示，没有内容的行不显示。</li><li>列表单元格内的文案同步改为中文，超出两行省略。</li></ul>
+ <table><tr><th>原文案</th><th>改为</th></tr><tr><td>BANK_CARD</td><td>银行卡</td></tr><tr><td>ALIPAY</td><td>支付宝</td></tr><tr><td>CNY</td><td>人民币</td></tr><tr><td>USDT</td><td>USDT（通用名称，保留）</td></tr></table>
+ <ul><li>其他账号类型、币种，统一使用后台已有的中文名称，不得再出现英文代码。</li><li>银行名称、开户支行、姓名等会员填写的内容，按原样展示，不翻译。</li></ul>
+ <h4><span class="mk">3</span>账号继续隐藏</h4>
+ <ul><li>沿用当前隐藏方式，姓名只留首字，账号/地址只留后 4 位。</li><li>单元格与浮层一致，所有角色看到的内容相同。</li><li>「会员详情 → 会员日志」使用同一展示规则。</li></ul>
+ <h4><span class="mk">4</span>导出报表</h4>
+ <ul><li>「变更前」「变更后」同步改为中文。</li><li>姓名和账号的隐藏方式与列表一致。</li></ul>
+ <h4>历史日志</h4>
+ <ul><li>上线前产生的日志同步按中文展示。</li></ul>
+ <h4>原型范围</h4>
+ <ul><li>姓名、账号均为虚构数据。</li></ul>
+</aside></div>
+
+<div class="mask" id="m2"><div class="dlg" role="dialog" aria-label="导出报表"><h3>导出报表<button class="x" data-c="m2" aria-label="关闭">×</button></h3>
+ <div class="ck" style="padding:0 10px 12px"><button class="cb" id="ea" aria-label="全选"></button><span id="eat">全选</span></div><div class="ex" id="ef"></div>
+ <div class="act"><button class="btn" data-c="m2">取消</button><button class="btn p" id="eo">确认</button></div></div></div>
+<div id="tip" role="tooltip"></div><div id="msg" role="status"></div><button id="tg">隐藏标注</button>
+<script>
+const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 数据 */
+const A={t:'支付宝',c:'人民币',n:'3***',a:'****1321'},A2={t:'支付宝',c:'人民币',n:'陈***',a:'****8866'},
+B={t:'银行卡',c:'人民币',b:'前郭县阳光村镇银行',s:'gfdsgfdgf',n:'f***',a:'****3525'},
+U={t:'USDT',c:'USDT',w:'TRC20',a:'****9K7m'};
+const R=[];let P=(tm,o,b,a,e,x={})=>R.push({tm:'2026-12-10 '+tm,mid:'10000986',acc:'Tavian',p:'提现账号',o,b,a,e,r:'成功',...x});
+P('09:40:52','新增提现账号（账号ID：648）',0,B,'大厅');
+P('09:39:58','删除提现账号（账号ID：647）',A,0,'后台');
+P('09:39:56','停用提现账号（账号ID：647）',0,0,'后台');
+P('09:39:52','新增提现账号（账号ID：647）',0,A,'后台');
+P('09:39:40','启用提现账号（账号ID：646）',0,0,'后台');
+P('09:39:37','停用提现账号（账号ID：646）',0,0,'后台');
+P('09:39:34','修改提现账号 ID=646 后台备注','后台备注：4324324','后台备注：4324324，会员已联系客服核对过账号信息','后台');
+P('09:38:20','新增提现账号（账号ID：646）',0,U,'大厅');
+P('09:36:11','删除提现账号（账号ID：645）',B,0,'后台');
+P('09:35:02','新增提现账号（账号ID：645）',0,B,'大厅');
+P('09:31:47','新增提现账号（账号ID：644）',0,A2,'大厅',{mid:'10000991',acc:'demo991'});
+P('09:30:15','新增提现账号',0,0,'大厅',{mid:'10000991',acc:'demo991',r:'失败'});
+P('09:28:09','修改账号状态','正常','禁止提现','后台',{p:'账号状态'});
+const line=x=>[x.t,x.c==x.t?'':x.c,x.w,x.b,x.s,x.n,x.a].filter(Boolean).join(' ');
+const card=x=>'<dl>'+[['账号类型',x.t],['币种',x.c],['主网类型',x.w],['银行名称',x.b],['开户支行',x.s],['姓名',x.n],[x.w?'提现地址':'提现账号',x.a]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>';
+/* 列表 */
+const H=[['操作时间',120],['会员ID',110],['会员账号',160],['操作项目',120],['操作',150],['变更前',90],['变更后',100],['备注',150],['操作结果',90],['操作入口',90],['操作来源',90],['操作人',120],['客户端类型',140],['浏览器品牌',140],['操作系统',120],['系统版本',120]];
+$('hd').innerHTML=H.map(([n,w])=>`<th style="width:${w}px">${n}${n=='变更前'?'<span class="mk">1</span>':n=='变更后'?'<span class="mk">2</span><span class="mk">3</span>':''}</th>`).join('');
+let view=[];
+const cell=(i,k)=>{const x=view[i][k];return x?`<span class="clip" tabindex="0" data-i="${i}" data-k="${k}">${esc(x.t?line(x):x)}</span>`:'无'};
+function draw(){$('bd').innerHTML=view.map((r,i)=>{const h=r.e=='大厅';return `<tr><td>${r.tm}</td><td class="op">${r.mid}</td><td class="op">${r.acc}</td><td>${r.p}</td><td class="op">${r.o}</td><td>${cell(i,'b')}</td><td>${cell(i,'a')}</td><td>-</td><td class="${r.r=='成功'?'ok':'bad'}">${r.r}</td><td>${r.e}</td><td>${h?'会员':'后台'}</td><td>${h?r.acc:'tavian'}</td><td>${h?'H5':'后台'}</td><td>${h?'Safari 18':'Chrome 155'}</td><td>${h?'iOS':'Windows'}</td><td>${h?'18.5':'10.0'}</td></tr>`}).join('')||'<tr><td colspan="16" class="empty">暂无数据</td></tr>';$('tot').textContent=`共 ${view.length} 条`}
+const PJ=['账号信息','账号状态','安全验证','联系方式','提现账号','会员提现'];
+$('fp').innerHTML='<option value="">全部操作项目</option>'+PJ.map(x=>`<option>${x}</option>`).join('');
+const OS={'提现账号':['新增提现账号','修改提现账号','启用提现账号','停用提现账号','删除提现账号'],'账号状态':['修改账号状态']};
+const subs=()=>$('fo').innerHTML='<option value="">请选择操作小项</option>'+(OS[$('fp').value]||[]).map(x=>`<option>${x}</option>`).join('');
+function search(){hide();const g=k=>$(k).value.trim(),n=s=>s.replace('T',' ');view=R.filter(r=>(!g('fv')||r[g('fk')].toLowerCase()==g('fv').toLowerCase())&&(!g('fp')||r.p==g('fp'))&&(!g('fo')||r.o.startsWith(g('fo')))&&(!g('fe')||r.e==g('fe'))&&(!g('fr')||r.r==g('fr'))&&(!g('f1')||r.tm>=n(g('f1')))&&(!g('f2')||r.tm<=n(g('f2'))+':59'));draw()}
+$('fp').value='提现账号';subs();
+$('fp').onchange=subs;$('fk').onchange=()=>{$('fv').placeholder='请输入'+$('fk').selectedOptions[0].text};
+$('sb').onclick=search;$('fv').onkeydown=e=>e.key=='Enter'&&search();
+['f1','f2'].forEach(i=>{$(i).onfocus=()=>$(i).type='datetime-local';$(i).onblur=()=>{if(!$(i).value)$(i).type='text'}});
+const seg=b=>[...$('dwm').children].forEach(x=>x.classList.toggle('on',x==b));
+$('dwm').onclick=e=>{const b=e.target.closest('button');if(!b)return;seg(b);const d=new Date(Date.UTC(2026,11,10)-b.dataset.d*864e5).toISOString().slice(0,10);['f1','f2'].forEach(i=>$(i).type='datetime-local');$('f1').value=d+'T00:00';$('f2').value='2026-12-10T23:59';search()};
+$('rs').onclick=()=>{['f1','f2'].forEach(i=>{$(i).value='';$(i).type='text'});$('fv').value='';$('fk').value='mid';$('fk').onchange();$('fp').value='';subs();$('fe').value=$('fr').value='';seg($('dwm').children[0]);search()};
+/* 唯一提示浮层 */
+const tip=$('tip');let ht;
+function show(el,html){clearTimeout(ht);tip.innerHTML=html;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,l=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)),up=r.top-h-10>4;tip.style.left=l+'px';tip.style.top=(up?r.top-h-10:r.bottom+10)+'px';tip.className=up?'up':'dn';tip.style.setProperty('--ax',r.left+r.width/2-l+'px')}
+function hide(){clearTimeout(ht);tip.style.display='none'}
+const later=()=>{clearTimeout(ht);ht=setTimeout(hide,150)};
+function on(e){const c=e.target.closest&&e.target.closest('.clip');if(!c)return;const x=view[c.dataset.i][c.dataset.k];show(c,x.t?card(x):esc(x))}
+function off(e){if(e.target.closest&&e.target.closest('.clip'))later()}
+document.addEventListener('mouseover',on);document.addEventListener('mouseout',off);document.addEventListener('focusin',on);document.addEventListener('focusout',off);
+tip.onmouseenter=()=>clearTimeout(ht);tip.onmouseleave=later;document.addEventListener('scroll',hide,true);
+function close(id){$(id).classList.remove('on');hide()}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>close(b.dataset.c));
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const m=document.querySelector('.mask.on');m?close(m.id):hide()}});
+let mt;function msg(t,e){$('msg').textContent=t;$('msg').className=e?'e':'';$('msg').style.display='block';clearTimeout(mt);mt=setTimeout(()=>$('msg').style.display='none',2400)}
+/* 导出 */
+const F='操作时间,会员ID,会员账号,操作项目,操作,变更前,变更后,操作结果,操作入口,操作来源,操作人,客户端类型,浏览器,操作IP,系统版本,设备品牌,设备型号,设备号,设备指纹,操作地区,备注'.split(',');let fs;
+const ef=()=>{$('ef').innerHTML=F.map((f,i)=>`<div class="ck"><button class="cb ${fs[i]?'c':''}" data-i="${i}" aria-label="${f}"></button><span data-i="${i}">${f}</span></div>`).join('');const n=fs.filter(Boolean).length;$('ea').className='cb '+(n==F.length?'c':n?'h':'')};
+$('ex').onclick=()=>{fs=F.map(()=>1);ef();$('m2').classList.add('on')};
+$('ef').onclick=e=>{const i=e.target.dataset.i;if(i){fs[i]=!fs[i];ef()}};
+$('ea').onclick=$('eat').onclick=()=>{const v=!fs.every(Boolean);fs=fs.map(()=>v);ef()};
+$('eo').onclick=()=>{if(!fs.some(Boolean))return msg('请至少勾选 1 个导出字段',1);close('m2');msg('导出任务已提交，请到「下载中心」查看')};
+/* 页面 */
+$('nav').innerHTML='仪表盘,运营,游戏,会员,代理,优惠,财务,报表,风控,系统'.split(',').map(n=>`<a data-n="${n}">${n}</a>`).join('');
+[...$('nav').children].forEach(a=>a.className=a.dataset.n=='会员'?'on':'');
+$('tg').onclick=()=>{hide();$('tg').textContent=document.body.classList.toggle('off')?'显示标注':'隐藏标注'};
+search();
+</script></body></html>
