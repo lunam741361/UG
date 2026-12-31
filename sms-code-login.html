@@ -417,7 +417,7 @@ function renderFront(){
     h+=`<div class="flab">支持手机号登录</div>
       <div class="inp" id="iPhone"><span class="i">📱</span><span class="star">*</span><input id="phoneIn" type="tel" maxlength="11" placeholder="请输入手机号" value="${phoneVal}" oninput="this.value=this.value.replace(/\\D/g,'');phoneVal=this.value"></div><div class="ferr" id="ePhone"></div>
       <div class="inp" id="iCode" style="margin-top:12px"><span class="i">✉</span><span class="star">*</span><input id="codeIn" maxlength="6" placeholder="请输入验证码" oninput="this.value=this.value.replace(/\\D/g,'')"><button class="getcode" id="gc" onclick="getCode()" ${count>0?'disabled':''}>${count>0?count+'s后重新获取':(codeSent?'重新获取':'获取验证码')}</button></div><div class="ferr" id="eCode"></div>
-      <div class="remember"><span class="cb ${remember?'':'off'}" onclick="remember=!remember;renderFront()"><i></i>记住账号</span><a onclick="openPh('联系客服')"><span>收不到验证码？</span>联系客服</a></div>
+      <div class="remember"><span class="cb ${remember?'':'off'}" onclick="remember=!remember;renderFront()"><i></i>记住账号</span></div>
       <button class="lbtn" onclick="loginCode()">登 录</button>
       <div class="blinks"><a onclick="openPh('联系客服')">联系客服</a></div>`;
   }
